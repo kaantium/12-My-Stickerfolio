@@ -3,31 +3,36 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 // ─── i18n ────────────────────────────────────────────────────────────────────
 const T = {
   tr: {
-    tagline: "FIFA World Cup 2026",
-    statTotal:"Toplam", statHave:"Elimde Var", statMissing:"Eksik", statSpare:"Fazlam",
+    tagline:"FIFA World Cup 2026",
+    statTotal:"Toplam",statHave:"Elimde Var",statMissing:"Eksik",statSpare:"Fazlam",
     progress:"Tamamlanma",
-    s0:"Eksik", s1:"Var", s2:"Fazla",
+    s0:"Eksik",s1:"Var",s2:"Fazla",
     hint:"Tek tık: Eksik → Var → Fazla",
     searchPlaceholder:"Takım ara…  BRA · Türkiye · Germany",
-    fAll:"Tümü", fMissing:"Eksikler", fSpare:"Fazlalar",
-    btnTrade:"Takas", btnShare:"Paylaş",
-    btnBackup:"Yedekle", btnRestore:"Yükle",
-    resetConfirm:"Tüm koleksiyonu sıfırla?",
-    noResults:"Sonuç bulunamadı",
+    fAll:"Tümü",fMissing:"Eksikler",fSpare:"Fazlalar",
+    btnTrade:"Takas",btnShare:"Paylaş",btnBackup:"Yedekle",btnRestore:"Yükle",
+    resetConfirm:"Tüm koleksiyonu sıfırla?",noResults:"Sonuç bulunamadı",
     shareTitle:"Koleksiyonu Paylaş",
-    shareAll:"Tümü", shareMissing:"Eksiklerim", shareSpare:"Fazlalarım",
-    copyLink:"Linki Kopyala", copied:"Kopyalandı!",
-    tradeTitle:"Takas Analizi",
-    tradeSub:"Karşı tarafın paylaşım linkini yapıştır",
-    tradeBtn:"Analiz Et", tradeInvalid:"Geçersiz link.",
-    tradeGive:"Ben verebilirim", tradeGet:"O verebilir",
+    shareAll:"Tümü",shareMissing:"Eksiklerim",shareSpare:"Fazlalarım",
+    copyLink:"Linki Kopyala",copied:"Kopyalandı!",
+    tradeTitle:"Takas Analizi",tradeSub:"Karşı tarafın paylaşım linkini yapıştır",
+    tradeBtn:"Analiz Et",tradeInvalid:"Geçersiz link.",
+    tradeGive:"Ben verebilirim",tradeGet:"O verebilir",
     tradeGiveSub:n=>`Bende fazla, onda eksik — ${n} sticker`,
     tradeGetSub:n=>`Onda fazla, bende eksik — ${n} sticker`,
-    tradeNone:"Eşleşme yok",
-    tradePlaceholder:"https://mystickerfolio.com/#share=…",
-    backupDone:"Yedek indirildi!",
-    restoreSuccess:"Koleksiyon yüklendi!",
-    restoreFail:"Dosya okunamadı.",
+    tradeNone:"Eşleşme yok",tradePlaceholder:"https://mystickerfolio.com/#share=…",
+    backupDone:"Yedek indirildi!",restoreSuccess:"Koleksiyon yüklendi!",restoreFail:"Dosya okunamadı.",
+    quickSearch:"Hızlı Arama",quickSub:"Ülke kodu + numara yaz",quickHint:"Tıkla: Eksik → Var → Fazla",
+    quickNotFound:"Sticker bulunamadı",quickPlaceholder:"BRA, TUR, MEX…",quickNumPlaceholder:"1-20",
+    quickSearchTab:"Hızlı Ara",quickAddTab:"Hızlı Ekle",
+    quickSearchHint:"Sticker durumunu görüntüle — hiçbir şey eklenmez",
+    quickAddHint:"Sticker tespit edilince ekle butonuna bas",
+    quickReset:"Sıfırla",quickAddBtn:"Ekle",quickAddSpare:"Fazla Ekle",
+    completeSection:"Tümünü tamamla",resetSection:"Bölümü sıfırla",
+    dupTitle:"Fazlalarım",dupTotal:"toplam fazla sticker",dupNone:"Henüz fazla sticker yok",
+    navAlbum:"Albüm",navDup:"Fazlalar",navSearch:"Hızlı İşlem",navSettings:"Ayarlar",
+    settingsTitle:"Ayarlar",settingsLang:"Dil",settingsReset:"Koleksiyonu Sıfırla",
+    settingsBackup:"Yedekle",settingsRestore:"Yükle",settingsAbout:"Hakkında",
     names:{
       FWC:"World Cup Özel",MEX:"Meksika",RSA:"Güney Afrika",KOR:"Güney Kore",
       CZE:"Çekya",CAN:"Kanada",BIH:"Bosna-Hersek",QAT:"Katar",SUI:"İsviçre",
@@ -43,30 +48,35 @@ const T = {
   },
   en: {
     tagline:"FIFA World Cup 2026",
-    statTotal:"Total", statHave:"I Have", statMissing:"Missing", statSpare:"Spares",
+    statTotal:"Total",statHave:"I Have",statMissing:"Missing",statSpare:"Spares",
     progress:"Completion",
-    s0:"Missing", s1:"Have", s2:"Spare",
+    s0:"Missing",s1:"Have",s2:"Spare",
     hint:"One tap: Missing → Have → Spare",
     searchPlaceholder:"Search team…  BRA · Turkey · Germany",
-    fAll:"All", fMissing:"Missing", fSpare:"Spares",
-    btnTrade:"Trade", btnShare:"Share",
-    btnBackup:"Backup", btnRestore:"Restore",
-    resetConfirm:"Reset entire collection?",
-    noResults:"No results found",
+    fAll:"All",fMissing:"Missing",fSpare:"Spares",
+    btnTrade:"Trade",btnShare:"Share",btnBackup:"Backup",btnRestore:"Restore",
+    resetConfirm:"Reset entire collection?",noResults:"No results found",
     shareTitle:"Share Collection",
-    shareAll:"All", shareMissing:"My Missing", shareSpare:"My Spares",
-    copyLink:"Copy Link", copied:"Copied!",
-    tradeTitle:"Trade Analysis",
-    tradeSub:"Paste the other person's share link",
-    tradeBtn:"Analyze", tradeInvalid:"Invalid link.",
-    tradeGive:"I can give", tradeGet:"They can give",
+    shareAll:"All",shareMissing:"My Missing",shareSpare:"My Spares",
+    copyLink:"Copy Link",copied:"Copied!",
+    tradeTitle:"Trade Analysis",tradeSub:"Paste the other person's share link",
+    tradeBtn:"Analyze",tradeInvalid:"Invalid link.",
+    tradeGive:"I can give",tradeGet:"They can give",
     tradeGiveSub:n=>`My spares, their missing — ${n} stickers`,
     tradeGetSub:n=>`Their spares, my missing — ${n} stickers`,
-    tradeNone:"No matches",
-    tradePlaceholder:"https://mystickerfolio.com/#share=…",
-    backupDone:"Backup downloaded!",
-    restoreSuccess:"Collection loaded!",
-    restoreFail:"Could not read file.",
+    tradeNone:"No matches",tradePlaceholder:"https://mystickerfolio.com/#share=…",
+    backupDone:"Backup downloaded!",restoreSuccess:"Collection loaded!",restoreFail:"Could not read file.",
+    quickSearch:"Quick Search",quickSub:"Type country code + number",quickHint:"Tap: Missing → Have → Spare",
+    quickNotFound:"Sticker not found",quickPlaceholder:"BRA, TUR, MEX…",quickNumPlaceholder:"1-20",
+    quickSearchTab:"Search",quickAddTab:"Quick Add",
+    quickSearchHint:"View sticker status — nothing gets added",
+    quickAddHint:"When sticker is detected, press Add",
+    quickReset:"Reset",quickAddBtn:"Add",quickAddSpare:"Add Spare",
+    completeSection:"Complete all",resetSection:"Reset section",
+    dupTitle:"My Spares",dupTotal:"total spare stickers",dupNone:"No spare stickers yet",
+    navAlbum:"Album",navDup:"Spares",navSearch:"Quick Actions",navSettings:"Settings",
+    settingsTitle:"Settings",settingsLang:"Language",settingsReset:"Reset Collection",
+    settingsBackup:"Backup",settingsRestore:"Restore",settingsAbout:"About",
     names:{
       FWC:"World Cup Special",MEX:"Mexico",RSA:"South Africa",KOR:"South Korea",
       CZE:"Czechia",CAN:"Canada",BIH:"Bosnia-Herzegovina",QAT:"Qatar",SUI:"Switzerland",
@@ -83,8 +93,8 @@ const T = {
 };
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
-const n20 = (prefix) => Array.from({length:20},(_,i)=>`${prefix}${i+1}`);
-const TEAMS = {
+const n20=(p)=>Array.from({length:20},(_,i)=>`${p}${i+1}`);
+const TEAMS={
   FWC:{flag:"🏆",color:"#F59E0B",stickers:["00",...Array.from({length:19},(_,i)=>`FWC${i+1}`)]},
   MEX:{flag:"🇲🇽",color:"#006847",stickers:n20("MEX")},
   RSA:{flag:"🇿🇦",color:"#007A4D",stickers:n20("RSA")},
@@ -138,10 +148,13 @@ const TEAMS = {
   ES:{flag:"⭐",color:"#7C3AED",stickers:["ES_ARG","ES_BEL","ES_BRA","ES_CAN","ES_COL","ES_CRO","ES_ECU","ES_EGY","ES_ENG","ES_FRA","ES_GER","ES_KOR","ES_MEX","ES_MAR","ES_NED","ES_NOR","ES_POR","ES_ESP","ES_URU","ES_USA"]},
 };
 
+const ALL_STICKERS=Object.values(TEAMS).flatMap(t=>t.stickers);
+
 // ─── ENCODE/DECODE ───────────────────────────────────────────────────────────
-const ALL_STICKERS = Object.values(TEAMS).flatMap(t=>t.stickers);
+// col[s] = 0 (missing) | 1 (have) | 2+ (spare count)
+// encode: 0=00, 1=01, 2=10, 3=11 (2 bits each, 4 per byte) — spare count capped at 3 for URL
 function encode(col){
-  const bits=ALL_STICKERS.map(s=>col[s]||0);
+  const bits=ALL_STICKERS.map(s=>Math.min(col[s]||0,3));
   const bytes=[];
   for(let i=0;i<bits.length;i+=4){let b=0;for(let j=0;j<4;j++)b|=((bits[i+j]||0)&3)<<(j*2);bytes.push(b);}
   return btoa(String.fromCharCode(...bytes)).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
@@ -150,109 +163,153 @@ function decode(enc){
   try{
     const bytes=atob(enc.replace(/-/g,"+").replace(/_/g,"/")).split("").map(c=>c.charCodeAt(0));
     const bits=[];bytes.forEach(b=>{for(let j=0;j<4;j++)bits.push((b>>(j*2))&3);});
-    const col={};ALL_STICKERS.forEach((s,i)=>{if(bits[i]!==undefined)col[s]=bits[i];});return col;
+    const col={};ALL_STICKERS.forEach((s,i)=>{if(bits[i]!==undefined&&bits[i]>0)col[s]=bits[i];});return col;
   }catch{return{};}
 }
+
 function getStats(col){
-  let total=0,have=0,dup=0;
-  Object.values(TEAMS).forEach(t=>t.stickers.forEach(s=>{total++;if(col[s]===1)have++;if(col[s]===2)dup++;}));
-  return{total,have,dup,missing:total-have-dup};
+  let total=0,have=0,spareCount=0;
+  Object.values(TEAMS).forEach(t=>t.stickers.forEach(s=>{
+    total++;
+    const v=col[s]||0;
+    if(v>=1)have++;
+    if(v>=2)spareCount+=(v-1);
+  }));
+  return{total,have,spareCount,missing:total-have};
 }
 
-// ─── STICKER CHIP ────────────────────────────────────────────────────────────
+// ─── CHIP ────────────────────────────────────────────────────────────────────
 function Chip({id,state,onToggle,readonly}){
-  const cfg=[
+  const cfgs=[
     {bg:"#F1F5F9",border:"#CBD5E1",text:"#94A3B8"},
     {bg:"#DCFCE7",border:"#22C55E",text:"#15803D"},
     {bg:"#FEF3C7",border:"#F59E0B",text:"#92400E"},
-  ][state||0];
+    {bg:"#FDE68A",border:"#D97706",text:"#78350F"},
+  ];
+  const cfg=cfgs[Math.min(state||0,3)];
+  const spareCount=state>=2?state-1:0;
   return(
-    <button
-      onClick={()=>!readonly&&onToggle(id)}
-      style={{
-        background:cfg.bg,color:cfg.text,border:`1.5px solid ${cfg.border}`,
-        borderRadius:8,fontSize:11,fontFamily:"'DM Mono',monospace",fontWeight:500,
-        padding:"7px 6px",cursor:readonly?"default":"pointer",
-        minWidth:44,textAlign:"center",
-        transition:"all 0.12s",lineHeight:1,userSelect:"none",
-        boxShadow:state?`0 0 0 0px ${cfg.border}`:"none",
-        position:"relative",
-      }}
-      onMouseEnter={e=>{if(!readonly){e.currentTarget.style.transform="translateY(-1px)";e.currentTarget.style.boxShadow=`0 3px 8px ${cfg.border}55`;}}}
-      onMouseLeave={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow=state?`0 0 0 0px ${cfg.border}`:"none";}}
+    <button onClick={()=>!readonly&&onToggle(id)} style={{
+      background:cfg.bg,color:cfg.text,border:`1.5px solid ${cfg.border}`,
+      borderRadius:8,fontSize:11,fontFamily:"'DM Mono',monospace",fontWeight:500,
+      padding:"7px 6px",cursor:readonly?"default":"pointer",
+      minWidth:44,textAlign:"center",transition:"all 0.12s",lineHeight:1,userSelect:"none",
+      position:"relative",
+    }}
+    onMouseEnter={e=>{if(!readonly){e.currentTarget.style.transform="translateY(-1px)";e.currentTarget.style.boxShadow=`0 3px 8px ${cfg.border}55`;}}}
+    onMouseLeave={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow="none";}}
     >
       {id}
-      {state===2&&<span style={{position:"absolute",top:-4,right:-4,background:"#F59E0B",color:"#fff",fontSize:7,fontFamily:"'Outfit',sans-serif",fontWeight:800,borderRadius:99,padding:"1px 3px",lineHeight:1}}>2×</span>}
+      {spareCount>0&&<span style={{position:"absolute",top:-5,right:-5,background:"#F59E0B",color:"#fff",fontSize:8,fontFamily:"'Outfit',sans-serif",fontWeight:800,borderRadius:99,padding:"1px 4px",lineHeight:1,minWidth:14,textAlign:"center"}}>{spareCount}x</span>}
     </button>
   );
 }
 
-// ─── TEAM CARD ───────────────────────────────────────────────────────────────
-function TeamCard({tKey,data,col,onToggle,filter,t,readonly}){
-  const stickers=data.stickers;
-  const visible=filter==="all"?stickers:filter==="missing"?stickers.filter(s=>!(col[s])):stickers.filter(s=>col[s]===2);
-  if(!visible.length)return null;
-  const have=stickers.filter(s=>col[s]>=1).length;
-  const pct=Math.round(have/stickers.length*100);
-  const done=pct===100;
+// ─── SECTION MENU ────────────────────────────────────────────────────────────
+function SectionMenu({tKey,data,col,onToggle,t,onClose}){
+  const completeAll=()=>{
+    data.stickers.forEach(s=>onToggle(s,1));
+    onClose();
+  };
+  const resetAll=()=>{
+    data.stickers.forEach(s=>onToggle(s,0));
+    onClose();
+  };
   return(
-    <div style={{
-      background:"#fff",borderRadius:16,overflow:"hidden",
-      boxShadow:"0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04)",
-      border:"1px solid #F1F5F9",
-      transition:"box-shadow 0.2s",
-    }}
-    onMouseEnter={e=>e.currentTarget.style.boxShadow="0 4px 20px rgba(0,0,0,0.1)"}
-    onMouseLeave={e=>e.currentTarget.style.boxShadow="0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04)"}
-    >
-      {/* card header strip */}
-      <div style={{height:4,background:done?"#22C55E":data.color,transition:"background 0.3s"}}/>
-      <div style={{padding:"12px 14px 14px"}}>
-        {/* team info row */}
-        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}}>
-          <div style={{display:"flex",alignItems:"center",gap:8}}>
-            <span style={{fontSize:22,lineHeight:1}}>{data.flag}</span>
-            <div>
-              <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:14,color:"#0F172A",letterSpacing:-0.3}}>{tKey}</div>
-              <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#94A3B8",marginTop:1}}>{t.names[tKey]}</div>
-            </div>
-          </div>
-          <div style={{textAlign:"right"}}>
-            <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:15,color:done?"#22C55E":"#0F172A"}}>{pct}<span style={{fontSize:10,fontWeight:600,color:"#94A3B8"}}>%</span></div>
-            <div style={{fontFamily:"'DM Mono',monospace",fontSize:9,color:"#CBD5E1"}}>{have}/{stickers.length}</div>
+    <div style={{position:"fixed",inset:0,background:"rgba(15,23,42,0.5)",zIndex:400,display:"flex",alignItems:"center",justifyContent:"center",padding:16}} onClick={onClose}>
+      <div onClick={e=>e.stopPropagation()} style={{background:"#fff",borderRadius:20,padding:24,maxWidth:320,width:"100%",boxShadow:"0 24px 60px rgba(0,0,0,0.2)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20}}>
+          <span style={{fontSize:28}}>{data.flag}</span>
+          <div>
+            <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:16,color:"#0F172A"}}>{tKey}</div>
+            <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#94A3B8"}}>{t.names[tKey]}</div>
           </div>
         </div>
-        {/* progress bar */}
-        <div style={{height:4,background:"#F1F5F9",borderRadius:99,marginBottom:12,overflow:"hidden"}}>
-          <div style={{height:"100%",width:`${pct}%`,background:done?"#22C55E":data.color,borderRadius:99,transition:"width 0.4s ease"}}/>
-        </div>
-        {/* chips */}
-        <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
-          {visible.map(s=><Chip key={s} id={s} state={col[s]||0} onToggle={onToggle} readonly={readonly}/>)}
-        </div>
+        <button onClick={completeAll} style={{width:"100%",padding:"13px 0",borderRadius:12,border:"none",background:"#22C55E",color:"#fff",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:14,cursor:"pointer",marginBottom:10}}>
+          ✓ {t.completeSection}
+        </button>
+        <button onClick={resetAll} style={{width:"100%",padding:"13px 0",borderRadius:12,border:"1.5px solid #FEE2E2",background:"#fff",color:"#EF4444",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:14,cursor:"pointer"}}>
+          ↺ {t.resetSection}
+        </button>
       </div>
     </div>
   );
 }
 
-// ─── MODAL WRAPPER ───────────────────────────────────────────────────────────
+// ─── TEAM CARD ───────────────────────────────────────────────────────────────
+function TeamCard({tKey,data,col,onToggle,filter,t,readonly}){
+  const [menuOpen,setMenuOpen]=useState(false);
+  const stickers=data.stickers;
+  const visible=filter==="all"?stickers:filter==="missing"?stickers.filter(s=>!(col[s])):stickers.filter(s=>(col[s]||0)>=2);
+  if(!visible.length)return null;
+  const have=stickers.filter(s=>(col[s]||0)>=1).length;
+  const pct=Math.round(have/stickers.length*100);
+  const done=pct===100;
+
+  const handleToggle=(id,forceVal)=>{
+    if(forceVal!==undefined){onToggle(id,forceVal);return;}
+    onToggle(id);
+  };
+
+  return(
+    <>
+      <div style={{background:"#fff",borderRadius:16,overflow:"hidden",
+        boxShadow:"0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.04)",
+        border:"1px solid #F1F5F9",transition:"box-shadow 0.2s"}}
+        onMouseEnter={e=>e.currentTarget.style.boxShadow="0 4px 20px rgba(0,0,0,0.1)"}
+        onMouseLeave={e=>e.currentTarget.style.boxShadow="0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.04)"}
+      >
+        <div style={{height:4,background:done?"#22C55E":data.color,transition:"background 0.3s"}}/>
+        <div style={{padding:"12px 14px 14px"}}>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}}>
+            <div style={{display:"flex",alignItems:"center",gap:8}}>
+              <span style={{fontSize:22,lineHeight:1}}>{data.flag}</span>
+              <div>
+                <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:14,color:"#0F172A",letterSpacing:-0.3}}>{tKey}</div>
+                <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#94A3B8",marginTop:1}}>{t.names[tKey]}</div>
+              </div>
+            </div>
+            <div style={{display:"flex",alignItems:"center",gap:8}}>
+              <div style={{textAlign:"right"}}>
+                <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:15,color:done?"#22C55E":"#0F172A"}}>{pct}<span style={{fontSize:10,fontWeight:600,color:"#94A3B8"}}>%</span></div>
+                <div style={{fontFamily:"'DM Mono',monospace",fontSize:9,color:"#CBD5E1"}}>{have}/{stickers.length}</div>
+              </div>
+              {!readonly&&<button onClick={()=>setMenuOpen(true)} style={{
+                width:28,height:28,borderRadius:8,border:"1.5px solid #E2E8F0",
+                background:"#F8FAFC",cursor:"pointer",fontSize:14,display:"flex",
+                alignItems:"center",justifyContent:"center",flexShrink:0
+              }}>⋯</button>}
+            </div>
+          </div>
+          <div style={{height:4,background:"#F1F5F9",borderRadius:99,marginBottom:12,overflow:"hidden"}}>
+            <div style={{height:"100%",width:`${pct}%`,background:done?"#22C55E":data.color,borderRadius:99,transition:"width 0.4s ease"}}/>
+          </div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
+            {visible.map(s=><Chip key={s} id={s} state={col[s]||0} onToggle={handleToggle} readonly={readonly}/>)}
+          </div>
+        </div>
+      </div>
+      {menuOpen&&<SectionMenu tKey={tKey} data={data} col={col} onToggle={handleToggle} t={t} onClose={()=>setMenuOpen(false)}/>}
+    </>
+  );
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────────────
 function Modal({onClose,children}){
   useEffect(()=>{
-    const h=(e)=>{if(e.key==="Escape")onClose();};
+    const h=e=>{if(e.key==="Escape")onClose();};
     document.addEventListener("keydown",h);return()=>document.removeEventListener("keydown",h);
   },[onClose]);
   return(
-    <div style={{position:"fixed",inset:0,background:"rgba(15,23,42,0.6)",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:16,backdropFilter:"blur(4px)"}}
-      onClick={onClose}>
+    <div style={{position:"fixed",inset:0,background:"rgba(15,23,42,0.6)",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:16,backdropFilter:"blur(4px)"}} onClick={onClose}>
       <div onClick={e=>e.stopPropagation()} style={{background:"#fff",borderRadius:20,padding:28,maxWidth:440,width:"100%",boxShadow:"0 32px 80px rgba(0,0,0,0.25)",maxHeight:"90vh",overflowY:"auto"}}>
         {children}
       </div>
     </div>
   );
 }
-
 function ModalTitle({children}){
-  return <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:20,color:"#0F172A",marginBottom:18,letterSpacing:-0.5}}>{children}</div>;
+  return<div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:20,color:"#0F172A",marginBottom:18,letterSpacing:-0.5}}>{children}</div>;
 }
 
 // ─── SHARE MODAL ─────────────────────────────────────────────────────────────
@@ -281,8 +338,8 @@ function TradeModal({col,t,onClose}){
     const give=[],get=[];
     Object.values(TEAMS).forEach(tm=>tm.stickers.forEach(s=>{
       const m=col[s]||0,o=other[s]||0;
-      if(m===2&&o===0)give.push(s);
-      if(o===2&&m===0)get.push(s);
+      if(m>=2&&o===0)give.push(s);
+      if(o>=2&&m===0)get.push(s);
     }));
     setResult({give,get,err:false});
   };
@@ -318,45 +375,575 @@ function TradeModal({col,t,onClose}){
   );
 }
 
-// ─── SHARED UTILS ────────────────────────────────────────────────────────────
+// ─── QUICK SEARCH PAGE ───────────────────────────────────────────────────────
+// 2-letter teams that skip the 3rd country box
+const TWO_LETTER_TEAMS=new Set(["ES","CC"]);
+
+// Shared OTP input component used by both modes
+function OTPInput({boxes,setBoxes,refs,isTwoLetter}){
+  const handleKey=(idx,e)=>{
+    const isCountry=idx<3;
+    const isNum=idx>=3;
+    if(e.key==="Backspace"){
+      e.preventDefault();
+      if(boxes[idx]!==""){
+        const nb=[...boxes];nb[idx]="";setBoxes(nb);
+      } else if(idx>0){
+        const prevIdx=idx===3&&isTwoLetter?1:idx-1;
+        const nb=[...boxes];nb[prevIdx]="";setBoxes(nb);
+        refs[prevIdx].current?.focus();
+      }
+      return;
+    }
+    if(isCountry&&/^[a-zA-Z]$/.test(e.key)){
+      e.preventDefault();
+      const ch=e.key.toUpperCase();
+      const nb=[...boxes];nb[idx]=ch;setBoxes(nb);
+      const newCountry=(nb[0]+nb[1]).toUpperCase();
+      if(idx===1&&TWO_LETTER_TEAMS.has(newCountry)){
+        nb[2]="";setBoxes([...nb]);
+        setTimeout(()=>refs[3].current?.focus(),10);
+        return;
+      }
+      if(idx<2)refs[idx+1].current?.focus();
+      else refs[3].current?.focus();
+      return;
+    }
+    if(isNum&&/^[0-9]$/.test(e.key)){
+      e.preventDefault();
+      const nb=[...boxes];nb[idx]=e.key;setBoxes(nb);
+      if(idx===3)refs[4].current?.focus();
+      return;
+    }
+  };
+
+  const boxStyle=(i,skip=false)=>({
+    width:skip?0:52,height:64,padding:skip?"0":"0 4px",
+    overflow:"hidden",opacity:skip?0:1,
+    border:skip?"none":`2px solid ${boxes[i]?"#6366F1":"#E2E8F0"}`,
+    borderRadius:12,fontFamily:"'DM Mono',monospace",fontWeight:800,fontSize:24,
+    textAlign:"center",color:"#0F172A",
+    background:boxes[i]?"#EEF2FF":"#F8FAFC",
+    outline:"none",cursor:"text",transition:"all 0.15s",caretColor:"transparent",
+  });
+
+  return(
+    <div style={{display:"flex",alignItems:"center",gap:8,justifyContent:"center"}}>
+      <div style={{display:"flex",gap:6}}>
+        {[0,1,2].map(i=>{
+          const skip=isTwoLetter&&i===2;
+          return(
+            <input key={i} ref={refs[i]} value={boxes[i]} readOnly
+              onKeyDown={e=>!skip&&handleKey(i,e)}
+              onClick={()=>!skip&&refs[i].current?.focus()}
+              style={boxStyle(i,skip)}
+              onFocus={e=>{e.target.style.borderColor="#6366F1";e.target.style.background="#EEF2FF";}}
+              onBlur={e=>{e.target.style.borderColor=boxes[i]?"#6366F1":"#E2E8F0";e.target.style.background=boxes[i]?"#EEF2FF":"#F8FAFC";}}
+            />
+          );
+        })}
+      </div>
+      <div style={{fontFamily:"'DM Mono',monospace",fontWeight:700,fontSize:20,color:"#CBD5E1",margin:"0 2px"}}>·</div>
+      <div style={{display:"flex",gap:6}}>
+        {[3,4].map(i=>(
+          <input key={i} ref={refs[i]} value={boxes[i]} readOnly
+            onKeyDown={e=>handleKey(i,e)}
+            style={boxStyle(i)}
+            onFocus={e=>{e.target.style.borderColor="#6366F1";e.target.style.background="#EEF2FF";}}
+            onBlur={e=>{e.target.style.borderColor=boxes[i]?"#6366F1":"#E2E8F0";e.target.style.background=boxes[i]?"#EEF2FF":"#F8FAFC";}}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function useOTP(){
+  const [boxes,setBoxes]=useState(["","","","",""]);
+  const refs=[useRef(),useRef(),useRef(),useRef(),useRef()];
+  const isTwoLetter=TWO_LETTER_TEAMS.has((boxes[0]+boxes[1]).toUpperCase())&&!!boxes[1];
+
+  const reset=(focusFirst=true)=>{
+    setBoxes(["","","","",""]);
+    if(focusFirst)setTimeout(()=>refs[0].current?.focus(),50);
+  };
+
+  const {tKey,stickerKey,teamData}=useMemo(()=>{
+    const c=(boxes[0]+boxes[1]+boxes[2]).toUpperCase();
+    const numStr=boxes[3]+boxes[4];
+    let tk=null;
+    if(c.length===3&&TEAMS[c])tk=c;
+    else if(c.length>=2&&TWO_LETTER_TEAMS.has(c.slice(0,2)))tk=c.slice(0,2);
+    if(!tk)return{tKey:null,stickerKey:null,teamData:null};
+    const td=TEAMS[tk];
+    if(!numStr)return{tKey:tk,stickerKey:null,teamData:td};
+    const candidates=[`${tk}${numStr}`,`${tk}${parseInt(numStr,10)}`];
+    if(tk==="FWC"&&(numStr==="00"||parseInt(numStr,10)===0))candidates.push("00");
+    const sk=td.stickers.find(s=>candidates.includes(s));
+    return{tKey:tk,stickerKey:sk||null,teamData:td};
+  },[boxes]);
+
+  const isComplete=!!(boxes[3]&&boxes[4]);
+
+  return{boxes,setBoxes,refs,isTwoLetter,reset,tKey,stickerKey,teamData,isComplete};
+}
+
+function TeamInfoBar({tKey,teamData,stickerKey,col,t,stateCfg,stateOf}){
+  if(!tKey||!teamData)return null;
+  return(
+    <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,padding:"10px 14px",background:"#fff",borderRadius:12,border:"1px solid #F1F5F9"}}>
+      <span style={{fontSize:24}}>{teamData.flag}</span>
+      <div>
+        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:15,color:"#0F172A"}}>{tKey}</div>
+        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#94A3B8"}}>{t.names[tKey]}</div>
+      </div>
+      {stickerKey&&(()=>{
+        const v=stateOf(stickerKey);const cfg=stateCfg(v);
+        return(
+          <div style={{marginLeft:"auto",background:cfg.bg,border:`1.5px solid ${cfg.border}`,borderRadius:8,padding:"4px 12px",fontFamily:"'Outfit',sans-serif",fontSize:12,fontWeight:700,color:cfg.text}}>
+            {cfg.label}{v>=2?` ×${v-1}`:""}
+          </div>
+        );
+      })()}
+    </div>
+  );
+}
+
+function QuickSearchPage({col,onToggle,t}){
+  const [subTab,setSubTab]=useState("search"); // "search" | "add"
+  const searchOTP=useOTP();
+  const addOTP=useOTP();
+  const [lastAdded,setLastAdded]=useState(null);
+
+  const stateOf=(s)=>col[s]||0;
+  const stateCfg=(v)=>v===0?{bg:"#F1F5F9",border:"#CBD5E1",text:"#94A3B8",label:t.s0}:
+                       v===1?{bg:"#DCFCE7",border:"#22C55E",text:"#15803D",label:t.s1}:
+                             {bg:"#FEF3C7",border:"#F59E0B",text:"#92400E",label:t.s2};
+
+  const handleAdd=()=>{
+    if(!addOTP.stickerKey)return;
+    onToggle(addOTP.stickerKey);
+    setLastAdded(addOTP.stickerKey);
+    setTimeout(()=>addOTP.reset(true),200);
+  };
+
+  useEffect(()=>{
+    if(subTab==="search")setTimeout(()=>searchOTP.refs[0].current?.focus(),100);
+    else setTimeout(()=>addOTP.refs[0].current?.focus(),100);
+  },[subTab]);
+
+  return(
+    <div style={{maxWidth:600,margin:"0 auto",padding:"20px 16px"}}>
+      {/* Title */}
+      <div style={{marginBottom:20}}>
+        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:"#0F172A",letterSpacing:-0.5,marginBottom:4}}>⚡ {t.navSearch}</div>
+      </div>
+
+      {/* Sub tabs */}
+      <div style={{display:"flex",background:"#F1F5F9",borderRadius:12,padding:4,gap:3,marginBottom:24}}>
+        {[{id:"search",label:t.quickSearchTab},{id:"add",label:t.quickAddTab}].map(({id,label})=>(
+          <button key={id} onClick={()=>setSubTab(id)} style={{
+            flex:1,padding:"10px 0",borderRadius:9,border:"none",cursor:"pointer",
+            fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:14,
+            background:subTab===id?"#fff":"transparent",
+            color:subTab===id?"#0F172A":"#94A3B8",
+            boxShadow:subTab===id?"0 1px 4px rgba(0,0,0,0.08)":"none",
+            transition:"all 0.15s",
+          }}>{label}</button>
+        ))}
+      </div>
+
+      {/* SEARCH MODE */}
+      {subTab==="search"&&(
+        <div>
+          <div style={{fontFamily:"'Outfit',sans-serif",fontSize:12,color:"#94A3B8",marginBottom:16,textAlign:"center"}}>{t.quickSearchHint}</div>
+          <div style={{marginBottom:20}}>
+            <OTPInput boxes={searchOTP.boxes} setBoxes={searchOTP.setBoxes} refs={searchOTP.refs} isTwoLetter={searchOTP.isTwoLetter}/>
+          </div>
+          <div style={{display:"flex",justifyContent:"center",marginBottom:20}}>
+            <button onClick={()=>searchOTP.reset()} style={{
+              padding:"8px 20px",borderRadius:10,border:"2px solid #E2E8F0",
+              background:"#fff",cursor:"pointer",fontSize:13,fontFamily:"'Outfit',sans-serif",
+              fontWeight:600,color:"#64748B",transition:"all 0.15s",
+            }}
+            onMouseEnter={e=>{e.currentTarget.style.borderColor="#EF4444";e.currentTarget.style.color="#EF4444";}}
+            onMouseLeave={e=>{e.currentTarget.style.borderColor="#E2E8F0";e.currentTarget.style.color="#64748B";}}
+            >↺ {t.quickReset}</button>
+          </div>
+
+          <TeamInfoBar tKey={searchOTP.tKey} teamData={searchOTP.teamData} stickerKey={searchOTP.stickerKey} col={col} t={t} stateCfg={stateCfg} stateOf={stateOf}/>
+
+          {/* Sticker not found */}
+          {searchOTP.boxes[0]&&!searchOTP.tKey&&(
+            <div style={{textAlign:"center",padding:32,color:"#CBD5E1",fontFamily:"'Outfit',sans-serif",fontSize:15,fontWeight:600}}>{t.quickNotFound}</div>
+          )}
+
+          {/* All stickers of team when no number */}
+          {searchOTP.tKey&&searchOTP.teamData&&!searchOTP.boxes[3]&&(
+            <div>
+              <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#94A3B8",marginBottom:10,fontWeight:600}}>
+                {searchOTP.teamData.stickers.filter(s=>stateOf(s)>=1).length} / {searchOTP.teamData.stickers.length}
+              </div>
+              <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+                {searchOTP.teamData.stickers.map(s=>{
+                  const v=stateOf(s);const cfg=stateCfg(v);
+                  return(
+                    <div key={s} style={{background:cfg.bg,color:cfg.text,border:`1.5px solid ${cfg.border}`,borderRadius:8,fontSize:11,fontFamily:"'DM Mono',monospace",fontWeight:700,padding:"8px 6px",minWidth:46,textAlign:"center",position:"relative"}}>
+                      {s.replace(searchOTP.tKey,"")||s}
+                      {v>=2&&<span style={{position:"absolute",top:-5,right:-5,background:"#F59E0B",color:"#fff",fontSize:8,fontWeight:800,borderRadius:99,padding:"1px 4px",lineHeight:1}}>{v-1}x</span>}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ADD MODE */}
+      {subTab==="add"&&(
+        <div>
+          <div style={{fontFamily:"'Outfit',sans-serif",fontSize:12,color:"#94A3B8",marginBottom:16,textAlign:"center"}}>{t.quickAddHint}</div>
+          <div style={{marginBottom:20}}>
+            <OTPInput boxes={addOTP.boxes} setBoxes={addOTP.setBoxes} refs={addOTP.refs} isTwoLetter={addOTP.isTwoLetter}/>
+          </div>
+          <div style={{display:"flex",justifyContent:"center",gap:10,marginBottom:20}}>
+            <button onClick={()=>addOTP.reset()} style={{
+              padding:"8px 20px",borderRadius:10,border:"2px solid #E2E8F0",
+              background:"#fff",cursor:"pointer",fontSize:13,fontFamily:"'Outfit',sans-serif",
+              fontWeight:600,color:"#64748B",transition:"all 0.15s",
+            }}
+            onMouseEnter={e=>{e.currentTarget.style.borderColor="#EF4444";e.currentTarget.style.color="#EF4444";}}
+            onMouseLeave={e=>{e.currentTarget.style.borderColor="#E2E8F0";e.currentTarget.style.color="#64748B";}}
+            >↺ {t.quickReset}</button>
+          </div>
+
+          <TeamInfoBar tKey={addOTP.tKey} teamData={addOTP.teamData} stickerKey={addOTP.stickerKey} col={col} t={t} stateCfg={stateCfg} stateOf={stateOf}/>
+
+          {/* Not found */}
+          {addOTP.boxes[0]&&!addOTP.tKey&&(
+            <div style={{textAlign:"center",padding:32,color:"#CBD5E1",fontFamily:"'Outfit',sans-serif",fontSize:15,fontWeight:600}}>{t.quickNotFound}</div>
+          )}
+
+          {/* Add button — only shows when sticker found */}
+          {addOTP.stickerKey&&addOTP.isComplete&&(()=>{
+            const v=stateOf(addOTP.stickerKey);
+            const cfg=stateCfg(v);
+            return(
+              <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                <div style={{padding:16,background:cfg.bg,borderRadius:14,border:`2px solid ${cfg.border}`,textAlign:"center"}}>
+                  <div style={{fontFamily:"'DM Mono',monospace",fontWeight:800,fontSize:22,color:cfg.text,marginBottom:4}}>{addOTP.stickerKey}</div>
+                  <div style={{fontFamily:"'Outfit',sans-serif",fontSize:12,color:cfg.text,fontWeight:600}}>{cfg.label}{v>=2?` ×${v-1}`:""}</div>
+                </div>
+                <button onClick={handleAdd} style={{
+                  width:"100%",padding:"16px 0",borderRadius:14,border:"none",
+                  background:"#0F172A",color:"#fff",
+                  fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:16,
+                  cursor:"pointer",transition:"opacity 0.15s",letterSpacing:-0.3,
+                }}
+                onMouseEnter={e=>e.currentTarget.style.opacity="0.85"}
+                onMouseLeave={e=>e.currentTarget.style.opacity="1"}
+                >
+                  {v===0?`✓ ${t.quickAddBtn}`:v===1?`+1 ${t.quickAddSpare}`:`+1 ${t.quickAddSpare} (${v-1}x)`}
+                </button>
+              </div>
+            );
+          })()}
+
+          {/* Last added */}
+          {lastAdded&&(
+            <div style={{marginTop:16,padding:"12px 16px",background:"#F0FDF4",borderRadius:12,border:"1px solid #BBF7D0",display:"flex",alignItems:"center",gap:10}}>
+              <span style={{fontSize:18}}>✓</span>
+              <div>
+                <div style={{fontFamily:"'DM Mono',monospace",fontWeight:700,fontSize:14,color:"#15803D"}}>{lastAdded}</div>
+                <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#4ADE80"}}>{t[`s${Math.min(stateOf(lastAdded),2)}`]}</div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+// ─── DUPLICATES PAGE ─────────────────────────────────────────────────────────
+function DuplicatesPage({col,onToggle,t}){
+  const [search,setSearch]=useState("");
+  const teams=useMemo(()=>Object.entries(TEAMS).filter(([k,d])=>{
+    const hasDup=d.stickers.some(s=>(col[s]||0)>=2);
+    if(!hasDup)return false;
+    if(search){const q=search.toLowerCase();return k.toLowerCase().includes(q)||(t.names[k]||"").toLowerCase().includes(q);}
+    return true;
+  }),[col,search,t]);
+
+  const totalSpares=useMemo(()=>{
+    let n=0;
+    Object.values(TEAMS).forEach(d=>d.stickers.forEach(s=>{const v=col[s]||0;if(v>=2)n+=(v-1);}));
+    return n;
+  },[col]);
+
+  return(
+    <div style={{maxWidth:1240,margin:"0 auto",padding:"20px 20px"}}>
+      <div style={{marginBottom:16}}>
+        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:"#0F172A",letterSpacing:-0.5,marginBottom:2}}>🔁 {t.dupTitle}</div>
+        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:13,color:"#94A3B8"}}>{totalSpares} {t.dupTotal}</div>
+      </div>
+
+      {totalSpares===0?(
+        <div style={{textAlign:"center",padding:80,color:"#CBD5E1",fontFamily:"'Outfit',sans-serif",fontSize:15,fontWeight:600}}>{t.dupNone}</div>
+      ):(
+        <>
+          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.searchPlaceholder}
+            style={{width:"100%",padding:"10px 14px",borderRadius:10,border:"1.5px solid #E2E8F0",fontFamily:"'Outfit',sans-serif",fontSize:13,outline:"none",marginBottom:14,boxSizing:"border-box"}}
+            onFocus={e=>e.target.style.borderColor="#6366F1"} onBlur={e=>e.target.style.borderColor="#E2E8F0"}
+          />
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:12}}>
+            {teams.map(([k,d])=>{
+              const dups=d.stickers.filter(s=>(col[s]||0)>=2);
+              return(
+                <div key={k} style={{background:"#fff",borderRadius:16,overflow:"hidden",boxShadow:"0 1px 3px rgba(0,0,0,0.06)",border:"1px solid #F1F5F9",borderTop:`3px solid ${d.color}`}}>
+                  <div style={{padding:"12px 14px"}}>
+                    <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
+                      <span style={{fontSize:20}}>{d.flag}</span>
+                      <div>
+                        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:13,color:"#0F172A"}}>{k}</div>
+                        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:10,color:"#94A3B8"}}>{t.names[k]}</div>
+                      </div>
+                      <div style={{marginLeft:"auto",background:"#FEF3C7",color:"#92400E",borderRadius:8,padding:"3px 10px",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:12}}>
+                        {dups.reduce((a,s)=>a+(col[s]-1),0)}x
+                      </div>
+                    </div>
+                    <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
+                      {dups.map(s=>{
+                        const cnt=col[s]||0;
+                        return(
+                          <div key={s} style={{display:"flex",alignItems:"center",gap:4,background:"#FEF3C7",borderRadius:8,padding:"4px 8px",border:"1.5px solid #F59E0B"}}>
+                            <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,fontWeight:700,color:"#92400E"}}>{s}</span>
+                            <div style={{display:"flex",gap:2}}>
+                              <button onClick={()=>onToggle(s,Math.max(1,cnt-1))} style={{width:18,height:18,borderRadius:5,border:"1px solid #D97706",background:"#fff",cursor:"pointer",fontSize:11,display:"flex",alignItems:"center",justifyContent:"center",color:"#92400E",fontWeight:700}}>−</button>
+                              <span style={{fontFamily:"'Outfit',sans-serif",fontSize:10,fontWeight:800,color:"#92400E",minWidth:16,textAlign:"center"}}>{cnt-1}x</span>
+                              <button onClick={()=>onToggle(s,cnt+1)} style={{width:18,height:18,borderRadius:5,border:"1px solid #D97706",background:"#fff",cursor:"pointer",fontSize:11,display:"flex",alignItems:"center",justifyContent:"center",color:"#92400E",fontWeight:700}}>+</button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ─── SETTINGS PAGE ───────────────────────────────────────────────────────────
+function SettingsPage({lang,setLang,col,setCol,t,fileRef,backup,restore}){
+  return(
+    <div style={{maxWidth:600,margin:"0 auto",padding:"20px 20px"}}>
+      <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:"#0F172A",letterSpacing:-0.5,marginBottom:20}}>⚙️ {t.settingsTitle}</div>
+
+      {/* Language */}
+      <SettingsSection title={t.settingsLang}>
+        <div style={{display:"flex",background:"#F1F5F9",borderRadius:10,padding:3,gap:2,width:"fit-content"}}>
+          {["tr","en"].map(l=>(
+            <button key={l} onClick={()=>setLang(l)} style={{
+              padding:"8px 20px",borderRadius:8,border:"none",cursor:"pointer",
+              fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,letterSpacing:0.5,
+              background:lang===l?"#fff":"transparent",
+              color:lang===l?"#0F172A":"#94A3B8",
+              boxShadow:lang===l?"0 1px 3px rgba(0,0,0,0.1)":"none",
+              transition:"all 0.15s"
+            }}>{l.toUpperCase()}</button>
+          ))}
+        </div>
+      </SettingsSection>
+
+      {/* Backup / Restore */}
+      <SettingsSection title={`${t.settingsBackup} / ${t.settingsRestore}`}>
+        <div style={{display:"flex",gap:10}}>
+          <input type="file" accept=".json" ref={fileRef} onChange={restore} style={{display:"none"}}/>
+          <GhostBtn onClick={()=>fileRef.current.click()}>⬆ {t.settingsRestore}</GhostBtn>
+          <GhostBtn onClick={backup}>⬇ {t.settingsBackup}</GhostBtn>
+        </div>
+      </SettingsSection>
+
+      {/* Reset */}
+      <SettingsSection title={t.settingsReset}>
+        <button onClick={()=>{if(window.confirm(t.resetConfirm))setCol({});}} style={{
+          padding:"10px 20px",borderRadius:10,border:"1.5px solid #FEE2E2",
+          background:"#fff",color:"#EF4444",fontFamily:"'Outfit',sans-serif",
+          fontWeight:700,fontSize:13,cursor:"pointer"
+        }}>↺ {t.settingsReset}</button>
+      </SettingsSection>
+
+      {/* About */}
+      <SettingsSection title={t.settingsAbout}>
+        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:13,color:"#64748B",lineHeight:1.8}}>
+          <div style={{fontWeight:800,color:"#0F172A",fontSize:15,marginBottom:6}}>MyStickerFolio</div>
+          <div style={{marginBottom:8}}>FIFA World Cup 2026 sticker koleksiyoncuları için geliştirilmiş ücretsiz bir takip uygulamasıdır. Eksiklerini gör, fazlalarını listele, arkadaşlarınla takas yap.</div>
+          <div style={{color:"#94A3B8",fontSize:12,marginBottom:4}}>Geliştirici</div>
+          <div style={{fontWeight:700,color:"#0F172A",marginBottom:4}}>Kaan Işık</div>
+          <a href="https://github.com/kaantium" target="_blank" rel="noopener noreferrer" style={{color:"#6366F1",fontWeight:600,textDecoration:"none",fontSize:13}}>github.com/kaantium</a>
+        </div>
+      </SettingsSection>
+    </div>
+  );
+}
+
+function SettingsSection({title,children}){
+  return(
+    <div style={{background:"#fff",borderRadius:14,padding:"16px 18px",marginBottom:12,border:"1px solid #F1F5F9"}}>
+      <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:12,color:"#94A3B8",letterSpacing:0.5,marginBottom:12,textTransform:"uppercase"}}>{title}</div>
+      {children}
+    </div>
+  );
+}
+
+// ─── ALBUM PAGE ───────────────────────────────────────────────────────────────
+function AlbumPage({col,onToggle,t,modal,setModal,filter,setFilter,search,setSearch,readonly}){
+  const teams=useMemo(()=>Object.entries(TEAMS).filter(([k,d])=>{
+    if(search){const q=search.toLowerCase();return k.toLowerCase().includes(q)||(t.names[k]||"").toLowerCase().includes(q);}
+    if(filter==="missing")return d.stickers.some(s=>!(col[s]));
+    if(filter==="spare")return d.stickers.some(s=>(col[s]||0)>=2);
+    return true;
+  }),[search,filter,col,t]);
+
+  const stats=useMemo(()=>getStats(col),[col]);
+  const pct=Math.round(stats.have/stats.total*100);
+
+  return(
+    <div style={{maxWidth:1240,margin:"0 auto",padding:"20px 20px"}}>
+      {/* STAT ROW */}
+      <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:16}}>
+        {[
+          {label:t.statTotal,val:stats.total,color:"#6366F1",bg:"#EEF2FF"},
+          {label:t.statHave,val:stats.have,color:"#22C55E",bg:"#F0FDF4"},
+          {label:t.statMissing,val:stats.missing,color:"#EF4444",bg:"#FEF2F2"},
+          {label:t.statSpare,val:stats.spareCount,color:"#F59E0B",bg:"#FFFBEB"},
+        ].map(({label,val,color,bg})=>(
+          <div key={label} style={{background:bg,borderRadius:14,padding:"14px 16px",textAlign:"center"}}>
+            <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:26,color,lineHeight:1}}>{val}</div>
+            <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color,opacity:0.7,marginTop:4,fontWeight:600}}>{label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* PROGRESS */}
+      <div style={{background:"#fff",borderRadius:14,padding:"14px 18px",marginBottom:16,border:"1px solid #F1F5F9"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:8}}>
+          <span style={{fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,color:"#64748B"}}>{t.progress}</span>
+          <span style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:pct>80?"#22C55E":"#0F172A"}}>{pct}<span style={{fontSize:14,color:"#94A3B8"}}>%</span></span>
+        </div>
+        <div style={{height:8,background:"#F1F5F9",borderRadius:99,overflow:"hidden"}}>
+          <div style={{height:"100%",width:`${pct}%`,borderRadius:99,transition:"width 0.6s ease",background:"linear-gradient(90deg,#E63946 0%,#F77F00 25%,#FCBF49 50%,#2DC653 75%,#4361EE 100%)"}}/>
+        </div>
+        <div style={{display:"flex",justifyContent:"space-between",marginTop:6}}>
+          <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,color:"#CBD5E1"}}>{stats.have}/{stats.total}</span>
+          <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,color:"#CBD5E1"}}>{stats.missing} {t.statMissing.toLowerCase()}</span>
+        </div>
+      </div>
+
+      {/* LEGEND + CONTROLS */}
+      <div style={{display:"flex",gap:10,marginBottom:16,flexWrap:"wrap",alignItems:"center"}}>
+        <div style={{display:"flex",gap:8,background:"#fff",borderRadius:10,padding:"8px 12px",border:"1px solid #F1F5F9"}}>
+          {[[t.s0,"#F1F5F9","#94A3B8"],[t.s1,"#DCFCE7","#22C55E"],[t.s2,"#FEF3C7","#F59E0B"]].map(([lbl,bg,c])=>(
+            <div key={lbl} style={{display:"flex",alignItems:"center",gap:5}}>
+              <div style={{width:14,height:14,borderRadius:4,background:bg,border:`1.5px solid ${c}`}}/>
+              <span style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#64748B",fontWeight:600}}>{lbl}</span>
+            </div>
+          ))}
+        </div>
+        <span style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#CBD5E1"}}>{t.hint}</span>
+        <div style={{flex:1,minWidth:160,position:"relative"}}>
+          <span style={{position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",fontSize:14,pointerEvents:"none"}}>🔍</span>
+          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.searchPlaceholder}
+            style={{width:"100%",padding:"9px 12px 9px 36px",borderRadius:10,border:"1.5px solid #E2E8F0",fontFamily:"'Outfit',sans-serif",fontSize:13,outline:"none",background:"#fff",color:"#0F172A",boxSizing:"border-box"}}
+            onFocus={e=>e.target.style.borderColor="#6366F1"} onBlur={e=>e.target.style.borderColor="#E2E8F0"}
+          />
+        </div>
+        <div style={{display:"flex",background:"#F1F5F9",borderRadius:10,padding:3,gap:2}}>
+          {[{id:"all",l:t.fAll},{id:"missing",l:t.fMissing},{id:"spare",l:t.fSpare}].map(({id,l})=>(
+            <TabBtn key={id} active={filter===id} onClick={()=>setFilter(id)}>{l}</TabBtn>
+          ))}
+        </div>
+      </div>
+
+      {/* GRID */}
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:14}}>
+        {teams.map(([k,d])=>(
+          <TeamCard key={k} tKey={k} data={d} col={col} onToggle={onToggle} filter={filter} t={t} readonly={readonly}/>
+        ))}
+      </div>
+      {teams.length===0&&<div style={{textAlign:"center",padding:"80px 0",color:"#CBD5E1",fontFamily:"'Outfit',sans-serif",fontSize:16,fontWeight:600}}>{t.noResults}</div>}
+      <div style={{height:48}}/>
+    </div>
+  );
+}
+
+// ─── SHARED UI ───────────────────────────────────────────────────────────────
 function PrimaryBtn({onClick,children,active,style={}}){
   return(
-    <button onClick={onClick} style={{
-      width:"100%",padding:"13px 0",borderRadius:12,border:"none",
-      background:active?"#22C55E":"#0F172A",color:"#fff",
-      fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:15,
-      cursor:"pointer",transition:"background 0.2s, transform 0.1s",...style
-    }}
-    onMouseEnter={e=>{e.currentTarget.style.opacity="0.9"}}
-    onMouseLeave={e=>{e.currentTarget.style.opacity="1"}}
+    <button onClick={onClick} style={{width:"100%",padding:"13px 0",borderRadius:12,border:"none",background:active?"#22C55E":"#0F172A",color:"#fff",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:15,cursor:"pointer",transition:"background 0.2s",...style}}
+      onMouseEnter={e=>e.currentTarget.style.opacity="0.9"} onMouseLeave={e=>e.currentTarget.style.opacity="1"}
     >{children}</button>
   );
 }
-
 function TabBtn({active,onClick,children}){
   return(
-    <button onClick={onClick} style={{
-      padding:"8px 16px",borderRadius:9,border:"none",cursor:"pointer",
-      fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:13,
-      background:active?"#0F172A":"transparent",
-      color:active?"#fff":"#64748B",
-      transition:"all 0.15s",
-    }}>{children}</button>
+    <button onClick={onClick} style={{padding:"8px 16px",borderRadius:9,border:"none",cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:13,background:active?"#0F172A":"transparent",color:active?"#fff":"#64748B",transition:"all 0.15s"}}>{children}</button>
   );
 }
-
-// ─── TOAST ───────────────────────────────────────────────────────────────────
+function GhostBtn({onClick,children}){
+  return(
+    <button onClick={onClick} style={{padding:"8px 14px",borderRadius:10,border:"1.5px solid #E2E8F0",background:"#fff",color:"#475569",fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:13,cursor:"pointer",transition:"all 0.15s",whiteSpace:"nowrap"}}
+      onMouseEnter={e=>{e.currentTarget.style.borderColor="#94A3B8";e.currentTarget.style.color="#0F172A";}}
+      onMouseLeave={e=>{e.currentTarget.style.borderColor="#E2E8F0";e.currentTarget.style.color="#475569";}}
+    >{children}</button>
+  );
+}
+function SolidBtn({onClick,children}){
+  return(
+    <button onClick={onClick} style={{padding:"8px 18px",borderRadius:10,border:"none",background:"#0F172A",color:"#fff",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,cursor:"pointer",transition:"opacity 0.15s",whiteSpace:"nowrap"}}
+      onMouseEnter={e=>e.currentTarget.style.opacity="0.85"} onMouseLeave={e=>e.currentTarget.style.opacity="1"}
+    >{children}</button>
+  );
+}
 function Toast({msg,onDone}){
   useEffect(()=>{const id=setTimeout(onDone,2200);return()=>clearTimeout(id);},[onDone]);
   return(
-    <div style={{position:"fixed",bottom:24,left:"50%",transform:"translateX(-50%)",
-      background:"#0F172A",color:"#fff",padding:"12px 24px",borderRadius:12,
-      fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:14,
-      boxShadow:"0 8px 32px rgba(0,0,0,0.25)",zIndex:600,
-      animation:"slideUp 0.25s ease",
-    }}>
+    <div style={{position:"fixed",bottom:80,left:"50%",transform:"translateX(-50%)",background:"#0F172A",color:"#fff",padding:"12px 24px",borderRadius:12,fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:14,boxShadow:"0 8px 32px rgba(0,0,0,0.25)",zIndex:600,animation:"slideUp 0.25s ease",whiteSpace:"nowrap"}}>
       ✓ {msg}
     </div>
+  );
+}
+
+// ─── BOTTOM NAV ──────────────────────────────────────────────────────────────
+function BottomNav({tab,setTab,t,sparesCount}){
+  const items=[
+    {id:"album",icon:"📋",label:t.navAlbum},
+    {id:"duplicates",icon:"🔁",label:t.navDup,badge:sparesCount>0?sparesCount:null},
+    {id:"search",icon:"⚡",label:t.navSearch},
+    {id:"settings",icon:"⚙️",label:t.navSettings},
+  ];
+  return(
+    <nav style={{position:"fixed",bottom:0,left:0,right:0,background:"#fff",borderTop:"1px solid #F1F5F9",zIndex:90,display:"flex",boxShadow:"0 -4px 20px rgba(0,0,0,0.06)"}}>
+      {items.map(({id,icon,label,badge})=>(
+        <button key={id} onClick={()=>setTab(id)} style={{
+          flex:1,padding:"10px 4px 12px",border:"none",background:"none",cursor:"pointer",
+          display:"flex",flexDirection:"column",alignItems:"center",gap:3,
+          color:tab===id?"#0F172A":"#94A3B8",transition:"color 0.15s",position:"relative"
+        }}>
+          <span style={{fontSize:20,lineHeight:1}}>{icon}</span>
+          <span style={{fontFamily:"'Outfit',sans-serif",fontSize:10,fontWeight:tab===id?700:500}}>{label}</span>
+          {tab===id&&<div style={{position:"absolute",top:0,left:"50%",transform:"translateX(-50%)",width:24,height:2,background:"#0F172A",borderRadius:99}}/>}
+          {badge&&<div style={{position:"absolute",top:6,right:"calc(50% - 18px)",background:"#EF4444",color:"#fff",fontSize:8,fontWeight:800,borderRadius:99,padding:"1px 4px",fontFamily:"'Outfit',sans-serif",lineHeight:1.4}}>{badge>99?"99+":badge}</div>}
+        </button>
+      ))}
+    </nav>
   );
 }
 
@@ -370,6 +957,7 @@ export default function App(){
     }catch{return{};}
   });
   const [lang,setLang]=useState(()=>localStorage.getItem("msf_lang")||"tr");
+  const [tab,setTab]=useState("album");
   const [filter,setFilter]=useState("all");
   const [search,setSearch]=useState("");
   const [modal,setModal]=useState(null);
@@ -381,19 +969,39 @@ export default function App(){
   useEffect(()=>{if(!readonly)try{localStorage.setItem("msf2",JSON.stringify(col));}catch{};},[col,readonly]);
   useEffect(()=>{try{localStorage.setItem("msf_lang",lang);}catch{};},[lang]);
 
-  const toggle=useCallback((id)=>{
-    setCol(p=>{const c=p[id]||0;return{...p,[id]:(c+1)%3};});
+  // toggle: if forceVal provided, set directly; else cycle 0->1->2->3->...->0(back to 1 after 5)
+  const toggle=useCallback((id,forceVal)=>{
+    setCol(p=>{
+      if(forceVal!==undefined)return{...p,[id]:forceVal};
+      const c=p[id]||0;
+      // cycle: 0->1->2->3->4->5->1 (max 5 copies)
+      const next=c===0?1:c>=5?1:c+1;
+      // if next is 1 but was already 1, go to 0
+      const final=c===1&&next===2?2:c===0?1:c>=5?0:c+1;
+      return{...p,[id]:final};
+    });
+  },[]);
+
+  // simpler toggle for album: 0->1->2->0
+  const albumToggle=useCallback((id,forceVal)=>{
+    setCol(p=>{
+      if(forceVal!==undefined)return{...p,[id]:forceVal===0?undefined:forceVal,...(forceVal===0?{[id]:undefined}:{[id]:forceVal})};
+      const c=p[id]||0;
+      const next=(c+1)%3;
+      if(next===0){const r={...p};delete r[id];return r;}
+      return{...p,[id]:next};
+    });
+  },[]);
+
+  // spare page toggle: direct set
+  const spareToggle=useCallback((id,val)=>{
+    setCol(p=>{
+      if(val<=0){const r={...p};delete r[id];return r;}
+      return{...p,[id]:val};
+    });
   },[]);
 
   const stats=useMemo(()=>getStats(col),[col]);
-  const pct=Math.round(stats.have/stats.total*100);
-
-  const teams=useMemo(()=>Object.entries(TEAMS).filter(([k,d])=>{
-    if(search){const q=search.toLowerCase();return k.toLowerCase().includes(q)||(t.names[k]||"").toLowerCase().includes(q);}
-    if(filter==="missing")return d.stickers.some(s=>!col[s]);
-    if(filter==="spare")return d.stickers.some(s=>col[s]===2);
-    return true;
-  }),[search,filter,col,t]);
 
   const backup=()=>{
     const blob=new Blob([JSON.stringify(col,null,2)],{type:"application/json"});
@@ -404,10 +1012,7 @@ export default function App(){
   const restore=(e)=>{
     const file=e.target.files[0];if(!file)return;
     const reader=new FileReader();
-    reader.onload=(ev)=>{
-      try{const data=JSON.parse(ev.target.result);setCol(data);setToast(t.restoreSuccess);}
-      catch{setToast(t.restoreFail);}
-    };
+    reader.onload=(ev)=>{try{setCol(JSON.parse(ev.target.result));setToast(t.restoreSuccess);}catch{setToast(t.restoreFail);}};
     reader.readAsText(file);e.target.value="";
   };
 
@@ -423,50 +1028,27 @@ export default function App(){
         ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:99px}
         input::placeholder{color:#94A3B8}
       `}</style>
+      <div style={{minHeight:"100vh",background:"#F8FAFC",fontFamily:"'Outfit',sans-serif",paddingBottom:70}}>
 
-      <div style={{minHeight:"100vh",background:"#F8FAFC",fontFamily:"'Outfit',sans-serif"}}>
-
-        {/* ── HEADER ── */}
-        <header style={{
-          background:"#fff",
-          borderBottom:"1px solid #F1F5F9",
-          position:"sticky",top:0,zIndex:100,
-        }}>
-          {/* rainbow strip */}
+        {/* HEADER */}
+        <header style={{background:"#fff",borderBottom:"1px solid #F1F5F9",position:"sticky",top:0,zIndex:100}}>
           <div style={{height:3,background:"linear-gradient(90deg,#E63946,#F77F00,#FCBF49,#2DC653,#4361EE)"}}/>
-          <div style={{maxWidth:1240,margin:"0 auto",padding:"12px 20px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
-            {/* logo */}
-            <div style={{display:"flex",alignItems:"center",gap:12}}>
-              <div style={{
-                width:40,height:40,borderRadius:12,
-                background:"linear-gradient(135deg,#E63946,#4361EE)",
-                display:"flex",alignItems:"center",justifyContent:"center",
-                fontSize:20,boxShadow:"0 2px 8px rgba(99,102,241,0.3)"
-              }}>⚽</div>
+          <div style={{maxWidth:1240,margin:"0 auto",padding:"10px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
+            <div style={{display:"flex",alignItems:"center",gap:10}}>
+              <div style={{width:38,height:38,borderRadius:12,background:"linear-gradient(135deg,#E63946,#4361EE)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,boxShadow:"0 2px 8px rgba(99,102,241,0.3)"}}>⚽</div>
               <div>
                 <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:18,color:"#0F172A",letterSpacing:-0.5}}>MyStickerFolio</div>
                 <div style={{fontFamily:"'Outfit',sans-serif",fontSize:10,color:"#94A3B8",fontWeight:500}}>{t.tagline}</div>
               </div>
             </div>
-            {/* actions */}
             <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-              {/* lang toggle */}
               <div style={{display:"flex",background:"#F1F5F9",borderRadius:10,padding:3,gap:2}}>
                 {["tr","en"].map(l=>(
-                  <button key={l} onClick={()=>setLang(l)} style={{
-                    padding:"5px 12px",borderRadius:8,border:"none",cursor:"pointer",
-                    fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:12,letterSpacing:0.5,
-                    background:lang===l?"#fff":"transparent",
-                    color:lang===l?"#0F172A":"#94A3B8",
-                    boxShadow:lang===l?"0 1px 3px rgba(0,0,0,0.1)":"none",
-                    transition:"all 0.15s"
-                  }}>{l.toUpperCase()}</button>
+                  <button key={l} onClick={()=>setLang(l)} style={{padding:"5px 12px",borderRadius:8,border:"none",cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:12,letterSpacing:0.5,background:lang===l?"#fff":"transparent",color:lang===l?"#0F172A":"#94A3B8",boxShadow:lang===l?"0 1px 3px rgba(0,0,0,0.1)":"none",transition:"all 0.15s"}}>{l.toUpperCase()}</button>
                 ))}
               </div>
               {!readonly&&<>
                 <input type="file" accept=".json" ref={fileRef} onChange={restore} style={{display:"none"}}/>
-                <GhostBtn onClick={()=>fileRef.current.click()}>⬆ {t.btnRestore}</GhostBtn>
-                <GhostBtn onClick={backup}>⬇ {t.btnBackup}</GhostBtn>
                 <GhostBtn onClick={()=>setModal("trade")}>🔄 {t.btnTrade}</GhostBtn>
                 <SolidBtn onClick={()=>setModal("share")}>📤 {t.btnShare}</SolidBtn>
               </>}
@@ -475,118 +1057,20 @@ export default function App(){
           </div>
         </header>
 
-        <div style={{maxWidth:1240,margin:"0 auto",padding:"20px 20px"}}>
+        {/* PAGES */}
+        {tab==="album"&&<AlbumPage col={col} onToggle={albumToggle} t={t} modal={modal} setModal={setModal} filter={filter} setFilter={setFilter} search={search} setSearch={setSearch} readonly={readonly}/>}
+        {tab==="duplicates"&&<DuplicatesPage col={col} onToggle={spareToggle} t={t}/>}
+        {tab==="search"&&<QuickSearchPage col={col} onToggle={albumToggle} t={t}/>}
+        {tab==="settings"&&<SettingsPage lang={lang} setLang={setLang} col={col} setCol={setCol} t={t} fileRef={fileRef} backup={backup} restore={restore}/>}
 
-          {/* ── STAT ROW ── */}
-          <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:16}}>
-            {[
-              {label:t.statTotal,val:stats.total,color:"#6366F1",bg:"#EEF2FF"},
-              {label:t.statHave,val:stats.have,color:"#22C55E",bg:"#F0FDF4"},
-              {label:t.statMissing,val:stats.missing,color:"#EF4444",bg:"#FEF2F2"},
-              {label:t.statSpare,val:stats.dup,color:"#F59E0B",bg:"#FFFBEB"},
-            ].map(({label,val,color,bg})=>(
-              <div key={label} style={{background:bg,borderRadius:14,padding:"14px 16px",textAlign:"center"}}>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:26,color,lineHeight:1}}>{val}</div>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color,opacity:0.7,marginTop:4,fontWeight:600}}>{label}</div>
-              </div>
-            ))}
-          </div>
+        {/* BOTTOM NAV */}
+        {!readonly&&<BottomNav tab={tab} setTab={setTab} t={t} sparesCount={stats.spareCount}/>}
 
-          {/* ── PROGRESS ── */}
-          <div style={{background:"#fff",borderRadius:14,padding:"14px 18px",marginBottom:16,border:"1px solid #F1F5F9"}}>
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:8}}>
-              <span style={{fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,color:"#64748B"}}>{t.progress}</span>
-              <span style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:pct>80?"#22C55E":"#0F172A"}}>{pct}<span style={{fontSize:14,color:"#94A3B8"}}>%</span></span>
-            </div>
-            <div style={{height:8,background:"#F1F5F9",borderRadius:99,overflow:"hidden"}}>
-              <div style={{height:"100%",width:`${pct}%`,borderRadius:99,transition:"width 0.6s ease",
-                background:"linear-gradient(90deg,#E63946 0%,#F77F00 25%,#FCBF49 50%,#2DC653 75%,#4361EE 100%)"
-              }}/>
-            </div>
-            <div style={{display:"flex",justifyContent:"space-between",marginTop:6}}>
-              <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,color:"#CBD5E1"}}>{stats.have}/{stats.total}</span>
-              <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,color:"#CBD5E1"}}>{stats.missing} {t.statMissing.toLowerCase()}</span>
-            </div>
-          </div>
-
-          {/* ── LEGEND + CONTROLS ── */}
-          <div style={{display:"flex",gap:10,marginBottom:16,flexWrap:"wrap",alignItems:"center"}}>
-            {/* legend */}
-            <div style={{display:"flex",gap:8,background:"#fff",borderRadius:10,padding:"8px 12px",border:"1px solid #F1F5F9"}}>
-              {[[t.s0,"#F1F5F9","#94A3B8"],[t.s1,"#DCFCE7","#22C55E"],[t.s2,"#FEF3C7","#F59E0B"]].map(([lbl,bg,c])=>(
-                <div key={lbl} style={{display:"flex",alignItems:"center",gap:5}}>
-                  <div style={{width:14,height:14,borderRadius:4,background:bg,border:`1.5px solid ${c}`}}/>
-                  <span style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#64748B",fontWeight:600}}>{lbl}</span>
-                </div>
-              ))}
-            </div>
-            <span style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#CBD5E1"}}>{t.hint}</span>
-            {/* search */}
-            <div style={{flex:1,minWidth:200,position:"relative"}}>
-              <span style={{position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",fontSize:14,pointerEvents:"none"}}>🔍</span>
-              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.searchPlaceholder}
-                style={{width:"100%",padding:"9px 12px 9px 36px",borderRadius:10,border:"1.5px solid #E2E8F0",fontFamily:"'Outfit',sans-serif",fontSize:13,outline:"none",background:"#fff",color:"#0F172A"}}
-                onFocus={e=>e.target.style.borderColor="#6366F1"} onBlur={e=>e.target.style.borderColor="#E2E8F0"}
-              />
-            </div>
-            {/* filter tabs */}
-            <div style={{display:"flex",background:"#F1F5F9",borderRadius:10,padding:3,gap:2}}>
-              {[{id:"all",l:t.fAll},{id:"missing",l:t.fMissing},{id:"spare",l:t.fSpare}].map(({id,l})=>(
-                <TabBtn key={id} active={filter===id} onClick={()=>setFilter(id)}>{l}</TabBtn>
-              ))}
-            </div>
-            {!readonly&&<button onClick={()=>{if(window.confirm(t.resetConfirm))setCol({});}} style={{
-              padding:"9px 12px",borderRadius:10,border:"1.5px solid #FEE2E2",
-              background:"#fff",color:"#EF4444",fontFamily:"'Outfit',sans-serif",
-              fontWeight:600,fontSize:13,cursor:"pointer"
-            }}>↺</button>}
-          </div>
-
-          {/* ── GRID ── */}
-          <div style={{
-            display:"grid",
-            gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",
-            gap:14
-          }}>
-            {teams.map(([k,d])=>(
-              <TeamCard key={k} tKey={k} data={d} col={col} onToggle={toggle} filter={filter} t={t} readonly={readonly}/>
-            ))}
-          </div>
-          {teams.length===0&&(
-            <div style={{textAlign:"center",padding:"80px 0",color:"#CBD5E1",fontFamily:"'Outfit',sans-serif",fontSize:16,fontWeight:600}}>{t.noResults}</div>
-          )}
-          <div style={{height:48}}/>
-        </div>
-
+        {/* MODALS */}
         {modal==="share"&&<ShareModal col={col} t={t} onClose={()=>setModal(null)}/>}
         {modal==="trade"&&<TradeModal col={col} t={t} onClose={()=>setModal(null)}/>}
         {toast&&<Toast msg={toast} onDone={()=>setToast(null)}/>}
       </div>
     </>
-  );
-}
-
-function GhostBtn({onClick,children}){
-  return(
-    <button onClick={onClick} style={{
-      padding:"8px 14px",borderRadius:10,border:"1.5px solid #E2E8F0",
-      background:"#fff",color:"#475569",fontFamily:"'Outfit',sans-serif",
-      fontWeight:600,fontSize:13,cursor:"pointer",transition:"all 0.15s",whiteSpace:"nowrap"
-    }}
-    onMouseEnter={e=>{e.currentTarget.style.borderColor="#94A3B8";e.currentTarget.style.color="#0F172A";}}
-    onMouseLeave={e=>{e.currentTarget.style.borderColor="#E2E8F0";e.currentTarget.style.color="#475569";}}
-    >{children}</button>
-  );
-}
-function SolidBtn({onClick,children}){
-  return(
-    <button onClick={onClick} style={{
-      padding:"8px 18px",borderRadius:10,border:"none",
-      background:"#0F172A",color:"#fff",fontFamily:"'Outfit',sans-serif",
-      fontWeight:700,fontSize:13,cursor:"pointer",transition:"opacity 0.15s",whiteSpace:"nowrap"
-    }}
-    onMouseEnter={e=>e.currentTarget.style.opacity="0.85"}
-    onMouseLeave={e=>e.currentTarget.style.opacity="1"}
-    >{children}</button>
   );
 }
