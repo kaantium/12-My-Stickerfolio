@@ -970,11 +970,24 @@ function BottomNav({tab,setTab,t,sparesCount}){
 }
 
 // ─── MAIN APP ────────────────────────────────────────────────────────────────
+function getShareHash(){
+  // Try multiple methods for iOS Safari compatibility
+  try{
+    const h=window.location.hash||"";
+    if(h.startsWith("#share="))return h.slice(7);
+    // fallback: parse from full href
+    const href=window.location.href;
+    const idx=href.indexOf("#share=");
+    if(idx!==-1)return href.slice(idx+7);
+  }catch{}
+  return null;
+}
+
 export default function App(){
   const [col,setCol]=useState(()=>{
     try{
-      const hash=window.location.hash;
-      if(hash.startsWith("#share="))return decode(hash.slice(7));
+      const shareHash=getShareHash();
+      if(shareHash)return decode(shareHash);
       const s=localStorage.getItem("msf2");return s?JSON.parse(s):{};
     }catch{return{};}
   });
@@ -985,8 +998,23 @@ export default function App(){
   const [modal,setModal]=useState(null);
   const [toast,setToast]=useState(null);
   const fileRef=useRef();
-  const readonly=window.location.hash.startsWith("#share=");
+  const [readonly,setReadonly]=useState(()=>!!getShareHash());
   const t=T[lang];
+
+  // iOS Safari sometimes fires hashchange after initial render
+  useEffect(()=>{
+    const onHash=()=>{
+      const shareHash=getShareHash();
+      if(shareHash){
+        setCol(decode(shareHash));
+        setReadonly(true);
+      }
+    };
+    window.addEventListener("hashchange",onHash);
+    // Also check once after mount (iOS delay)
+    const timer=setTimeout(onHash,300);
+    return()=>{window.removeEventListener("hashchange",onHash);clearTimeout(timer);};
+  },[]);
 
   useEffect(()=>{if(!readonly)try{localStorage.setItem("msf2",JSON.stringify(col));}catch{};},[col,readonly]);
   useEffect(()=>{try{localStorage.setItem("msf_lang",lang);}catch{};},[lang]);
