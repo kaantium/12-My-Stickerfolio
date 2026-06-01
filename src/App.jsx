@@ -1,4 +1,46 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } from "react";
+
+// ─── THEME ───────────────────────────────────────────────────────────────────
+const LIGHT = {
+  bg:"#F8FAFC", card:"#ffffff", border:"#F1F5F9", borderMid:"#E2E8F0",
+  text:"#0F172A", textSub:"#64748B", textMuted:"#94A3B8", textFaint:"#CBD5E1",
+  navBg:"#ffffff", navBorder:"#F1F5F9", navActive:"#0F172A", navInactive:"#94A3B8",
+  navActiveBg:"#F1F5F9",
+  inputBg:"#F8FAFC", inputBgFocus:"#EEF2FF",
+  chipMissing:{bg:"#F1F5F9",border:"#CBD5E1",text:"#94A3B8"},
+  chipHave:{bg:"#DCFCE7",border:"#22C55E",text:"#15803D"},
+  chipSpare:{bg:"#FEF3C7",border:"#F59E0B",text:"#92400E"},
+  statHaveBg:"#F0FDF4", statMissingBg:"#FEF2F2", statSpareBg:"#FFFBEB", statTotalBg:"#EEF2FF",
+  progressBg:"#F1F5F9",
+  btnPrimary:"#0F172A", btnPrimaryText:"#ffffff",
+  btnGhostBorder:"#E2E8F0", btnGhostText:"#475569",
+  tabBg:"#F1F5F9", tabActive:"#0F172A", tabActiveText:"#ffffff", tabInactiveText:"#64748B",
+  toggleBg:"#F1F5F9", toggleActive:"#ffffff", toggleActiveText:"#0F172A", toggleInactiveText:"#94A3B8",
+  shadow:"rgba(0,0,0,0.06)", shadowMid:"rgba(0,0,0,0.1)",
+  scrollTrack:"#F1F5F9", scrollThumb:"#CBD5E1",
+};
+const DARK = {
+  bg:"#0F172A", card:"#1E293B", border:"#334155", borderMid:"#475569",
+  text:"#F1F5F9", textSub:"#94A3B8", textMuted:"#64748B", textFaint:"#475569",
+  navBg:"#1E293B", navBorder:"#334155", navActive:"#F1F5F9", navInactive:"#64748B",
+  navActiveBg:"#334155",
+  inputBg:"#0F172A", inputBgFocus:"#1E3A5F",
+  chipMissing:{bg:"#1E293B",border:"#334155",text:"#64748B"},
+  chipHave:{bg:"#052e16",border:"#16a34a",text:"#4ade80"},
+  chipSpare:{bg:"#422006",border:"#d97706",text:"#fbbf24"},
+  statHaveBg:"#052e16", statMissingBg:"#2d0a0a", statSpareBg:"#422006", statTotalBg:"#1e1b4b",
+  progressBg:"#334155",
+  btnPrimary:"#6366F1", btnPrimaryText:"#ffffff",
+  btnGhostBorder:"#334155", btnGhostText:"#94A3B8",
+  tabBg:"#334155", tabActive:"#6366F1", tabActiveText:"#ffffff", tabInactiveText:"#64748B",
+  toggleBg:"#334155", toggleActive:"#6366F1", toggleActiveText:"#ffffff", toggleInactiveText:"#64748B",
+  shadow:"rgba(0,0,0,0.3)", shadowMid:"rgba(0,0,0,0.4)",
+  scrollTrack:"#1E293B", scrollThumb:"#334155",
+};
+
+const ThemeCtx = createContext(LIGHT);
+const useTheme = () => useContext(ThemeCtx);
+
 
 // ─── i18n ────────────────────────────────────────────────────────────────────
 const T = {
@@ -180,12 +222,8 @@ function getStats(col){
 
 // ─── CHIP ────────────────────────────────────────────────────────────────────
 function Chip({id,state,onToggle,readonly}){
-  const cfgs=[
-    {bg:"#F1F5F9",border:"#CBD5E1",text:"#94A3B8"},
-    {bg:"#DCFCE7",border:"#22C55E",text:"#15803D"},
-    {bg:"#FEF3C7",border:"#F59E0B",text:"#92400E"},
-    {bg:"#FDE68A",border:"#D97706",text:"#78350F"},
-  ];
+  const th=useTheme();
+  const cfgs=[th.chipMissing,th.chipHave,th.chipSpare,th.chipSpare];
   const cfg=cfgs[Math.min(state||0,3)];
   const spareCount=state>=2?state-1:0;
   return(
@@ -207,28 +245,23 @@ function Chip({id,state,onToggle,readonly}){
 
 // ─── SECTION MENU ────────────────────────────────────────────────────────────
 function SectionMenu({tKey,data,col,onToggle,t,onClose}){
-  const completeAll=()=>{
-    data.stickers.forEach(s=>onToggle(s,1));
-    onClose();
-  };
-  const resetAll=()=>{
-    data.stickers.forEach(s=>onToggle(s,0));
-    onClose();
-  };
+  const th=useTheme();
+  const completeAll=()=>{data.stickers.forEach(s=>onToggle(s,1));onClose();};
+  const resetAll=()=>{data.stickers.forEach(s=>onToggle(s,0));onClose();};
   return(
-    <div style={{position:"fixed",inset:0,background:"rgba(15,23,42,0.5)",zIndex:400,display:"flex",alignItems:"center",justifyContent:"center",padding:16}} onClick={onClose}>
-      <div onClick={e=>e.stopPropagation()} style={{background:"#fff",borderRadius:20,padding:24,maxWidth:320,width:"100%",boxShadow:"0 24px 60px rgba(0,0,0,0.2)"}}>
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",zIndex:400,display:"flex",alignItems:"center",justifyContent:"center",padding:16}} onClick={onClose}>
+      <div onClick={e=>e.stopPropagation()} style={{background:th.card,borderRadius:20,padding:24,maxWidth:320,width:"100%",boxShadow:`0 24px 60px ${th.shadow}`,border:`1px solid ${th.border}`}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20}}>
           <span style={{fontSize:28}}>{data.flag}</span>
           <div>
-            <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:16,color:"#0F172A"}}>{tKey}</div>
-            <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#94A3B8"}}>{t.names[tKey]}</div>
+            <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:16,color:th.text}}>{tKey}</div>
+            <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:th.textMuted}}>{t.names[tKey]}</div>
           </div>
         </div>
         <button onClick={completeAll} style={{width:"100%",padding:"13px 0",borderRadius:12,border:"none",background:"#22C55E",color:"#fff",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:14,cursor:"pointer",marginBottom:10}}>
           ✓ {t.completeSection}
         </button>
-        <button onClick={resetAll} style={{width:"100%",padding:"13px 0",borderRadius:12,border:"1.5px solid #FEE2E2",background:"#fff",color:"#EF4444",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:14,cursor:"pointer"}}>
+        <button onClick={resetAll} style={{width:"100%",padding:"13px 0",borderRadius:12,border:`1.5px solid #FEE2E2`,background:"transparent",color:"#EF4444",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:14,cursor:"pointer"}}>
           ↺ {t.resetSection}
         </button>
       </div>
@@ -238,6 +271,7 @@ function SectionMenu({tKey,data,col,onToggle,t,onClose}){
 
 // ─── TEAM CARD ───────────────────────────────────────────────────────────────
 function TeamCard({tKey,data,col,onToggle,filter,t,readonly}){
+  const th=useTheme();
   const [menuOpen,setMenuOpen]=useState(false);
   const stickers=data.stickers;
   const visible=filter==="all"?stickers:filter==="missing"?stickers.filter(s=>!(col[s])):stickers.filter(s=>(col[s]||0)>=2);
@@ -253,11 +287,11 @@ function TeamCard({tKey,data,col,onToggle,filter,t,readonly}){
 
   return(
     <>
-      <div style={{background:"#fff",borderRadius:16,overflow:"hidden",
-        boxShadow:"0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.04)",
-        border:"1px solid #F1F5F9",transition:"box-shadow 0.2s"}}
-        onMouseEnter={e=>e.currentTarget.style.boxShadow="0 4px 20px rgba(0,0,0,0.1)"}
-        onMouseLeave={e=>e.currentTarget.style.boxShadow="0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.04)"}
+      <div style={{background:th.card,borderRadius:16,overflow:"hidden",
+        boxShadow:`0 1px 3px ${th.shadow},0 4px 16px ${th.shadow}`,
+        border:`1px solid ${th.border}`,transition:"box-shadow 0.2s"}}
+        onMouseEnter={e=>e.currentTarget.style.boxShadow=`0 4px 20px ${th.shadowMid}`}
+        onMouseLeave={e=>e.currentTarget.style.boxShadow=`0 1px 3px ${th.shadow},0 4px 16px ${th.shadow}`}
       >
         <div style={{height:4,background:done?"#22C55E":data.color,transition:"background 0.3s"}}/>
         <div style={{padding:"12px 14px 14px"}}>
@@ -265,23 +299,23 @@ function TeamCard({tKey,data,col,onToggle,filter,t,readonly}){
             <div style={{display:"flex",alignItems:"center",gap:8}}>
               <span style={{fontSize:22,lineHeight:1}}>{data.flag}</span>
               <div>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:14,color:"#0F172A",letterSpacing:-0.3}}>{tKey}</div>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#94A3B8",marginTop:1}}>{t.names[tKey]}</div>
+                <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:14,color:th.text,letterSpacing:-0.3}}>{tKey}</div>
+                <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:th.textMuted,marginTop:1}}>{t.names[tKey]}</div>
               </div>
             </div>
             <div style={{display:"flex",alignItems:"center",gap:8}}>
               <div style={{textAlign:"right"}}>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:15,color:done?"#22C55E":"#0F172A"}}>{pct}<span style={{fontSize:10,fontWeight:600,color:"#94A3B8"}}>%</span></div>
-                <div style={{fontFamily:"'DM Mono',monospace",fontSize:9,color:"#CBD5E1"}}>{have}/{stickers.length}</div>
+                <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:15,color:done?"#22C55E":th.text}}>{pct}<span style={{fontSize:10,fontWeight:600,color:th.textMuted}}>%</span></div>
+                <div style={{fontFamily:"'DM Mono',monospace",fontSize:9,color:th.textFaint}}>{have}/{stickers.length}</div>
               </div>
               {!readonly&&<button onClick={()=>setMenuOpen(true)} style={{
-                width:28,height:28,borderRadius:8,border:"1.5px solid #E2E8F0",
-                background:"#F8FAFC",cursor:"pointer",fontSize:14,display:"flex",
-                alignItems:"center",justifyContent:"center",flexShrink:0
+                width:28,height:28,borderRadius:8,border:`1.5px solid ${th.borderMid}`,
+                background:th.bg,cursor:"pointer",fontSize:14,display:"flex",
+                alignItems:"center",justifyContent:"center",flexShrink:0,color:th.textSub
               }}>⋯</button>}
             </div>
           </div>
-          <div style={{height:4,background:"#F1F5F9",borderRadius:99,marginBottom:12,overflow:"hidden"}}>
+          <div style={{height:4,background:th.progressBg,borderRadius:99,marginBottom:12,overflow:"hidden"}}>
             <div style={{height:"100%",width:`${pct}%`,background:done?"#22C55E":data.color,borderRadius:99,transition:"width 0.4s ease"}}/>
           </div>
           <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
@@ -296,24 +330,27 @@ function TeamCard({tKey,data,col,onToggle,filter,t,readonly}){
 
 // ─── MODAL ───────────────────────────────────────────────────────────────────
 function Modal({onClose,children}){
+  const th=useTheme();
   useEffect(()=>{
     const h=e=>{if(e.key==="Escape")onClose();};
     document.addEventListener("keydown",h);return()=>document.removeEventListener("keydown",h);
   },[onClose]);
   return(
-    <div style={{position:"fixed",inset:0,background:"rgba(15,23,42,0.6)",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:16,backdropFilter:"blur(4px)"}} onClick={onClose}>
-      <div onClick={e=>e.stopPropagation()} style={{background:"#fff",borderRadius:20,padding:28,maxWidth:440,width:"100%",boxShadow:"0 32px 80px rgba(0,0,0,0.25)",maxHeight:"90vh",overflowY:"auto"}}>
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.7)",zIndex:500,display:"flex",alignItems:"center",justifyContent:"center",padding:16,backdropFilter:"blur(4px)"}} onClick={onClose}>
+      <div onClick={e=>e.stopPropagation()} style={{background:th.card,borderRadius:20,padding:28,maxWidth:440,width:"100%",boxShadow:`0 32px 80px rgba(0,0,0,0.4)`,maxHeight:"90vh",overflowY:"auto",border:`1px solid ${th.border}`}}>
         {children}
       </div>
     </div>
   );
 }
 function ModalTitle({children}){
-  return<div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:20,color:"#0F172A",marginBottom:18,letterSpacing:-0.5}}>{children}</div>;
+  const th=useTheme();
+  return<div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:20,color:th.text,marginBottom:18,letterSpacing:-0.5}}>{children}</div>;
 }
 
 // ─── SHARE MODAL ─────────────────────────────────────────────────────────────
 function ShareModal({col,t,onClose}){
+  const th=useTheme();
   const [copied,setCopied]=useState(false);
   const encoded=useMemo(()=>encode(col),[col]);
   const url=`https://mystickerfolio.com/#share=${encoded}`;
@@ -321,7 +358,7 @@ function ShareModal({col,t,onClose}){
   return(
     <Modal onClose={onClose}>
       <ModalTitle>🔗 {t.shareTitle}</ModalTitle>
-      <div style={{background:"#F8FAFC",borderRadius:10,padding:"10px 14px",fontFamily:"'DM Mono',monospace",fontSize:10,wordBreak:"break-all",color:"#475569",marginBottom:16,lineHeight:1.6,maxHeight:80,overflow:"auto",border:"1px solid #E2E8F0"}}>{url}</div>
+      <div style={{background:th.bg,borderRadius:10,padding:"10px 14px",fontFamily:"'DM Mono',monospace",fontSize:10,wordBreak:"break-all",color:th.textSub,marginBottom:16,lineHeight:1.6,maxHeight:80,overflow:"auto",border:`1px solid ${th.border}`}}>{url}</div>
       <PrimaryBtn onClick={copy} active={copied}>{copied?`✓ ${t.copied}`:`📋 ${t.copyLink}`}</PrimaryBtn>
     </Modal>
   );
@@ -329,6 +366,7 @@ function ShareModal({col,t,onClose}){
 
 // ─── TRADE MODAL ─────────────────────────────────────────────────────────────
 function TradeModal({col,t,onClose}){
+  const th=useTheme();
   const [url,setUrl]=useState("");
   const [result,setResult]=useState(null);
   const analyze=()=>{
@@ -346,10 +384,10 @@ function TradeModal({col,t,onClose}){
   return(
     <Modal onClose={onClose}>
       <ModalTitle>🔄 {t.tradeTitle}</ModalTitle>
-      <p style={{fontFamily:"'Outfit',sans-serif",fontSize:13,color:"#64748B",marginBottom:14,marginTop:-10}}>{t.tradeSub}</p>
+      <p style={{fontFamily:"'Outfit',sans-serif",fontSize:13,color:th.textSub,marginBottom:14,marginTop:-10}}>{t.tradeSub}</p>
       <input value={url} onChange={e=>setUrl(e.target.value)} placeholder={t.tradePlaceholder}
-        style={{width:"100%",padding:"11px 14px",borderRadius:10,border:"1.5px solid #E2E8F0",fontFamily:"'Outfit',sans-serif",fontSize:13,outline:"none",boxSizing:"border-box",marginBottom:12,color:"#0F172A"}}
-        onFocus={e=>e.target.style.borderColor="#6366F1"} onBlur={e=>e.target.style.borderColor="#E2E8F0"}
+        style={{width:"100%",padding:"11px 14px",borderRadius:10,border:`1.5px solid ${th.borderMid}`,fontFamily:"'Outfit',sans-serif",fontSize:13,outline:"none",boxSizing:"border-box",marginBottom:12,color:th.text,background:th.bg}}
+        onFocus={e=>e.target.style.borderColor="#6366F1"} onBlur={e=>e.target.style.borderColor=th.borderMid}
       />
       <PrimaryBtn onClick={analyze} style={{marginBottom:16}}>{t.tradeBtn}</PrimaryBtn>
       {result?.err&&<p style={{color:"#EF4444",fontSize:13,fontFamily:"'Outfit',sans-serif"}}>{t.tradeInvalid}</p>}
@@ -359,10 +397,10 @@ function TradeModal({col,t,onClose}){
             {title:t.tradeGive,items:result.give,color:"#22C55E",sub:t.tradeGiveSub(result.give.length)},
             {title:t.tradeGet,items:result.get,color:"#6366F1",sub:t.tradeGetSub(result.get.length)},
           ].map(({title,items,color,sub})=>(
-            <div key={title} style={{background:"#F8FAFC",borderRadius:12,padding:14,border:"1px solid #F1F5F9"}}>
+            <div key={title} style={{background:th.bg,borderRadius:12,padding:14,border:`1px solid ${th.border}`}}>
               <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:14,color,marginBottom:2}}>{title}</div>
-              <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#94A3B8",marginBottom:items.length?10:0}}>{sub}</div>
-              {items.length===0?<div style={{fontSize:12,color:"#CBD5E1",fontFamily:"'Outfit',sans-serif"}}>{t.tradeNone}</div>:
+              <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:th.textMuted,marginBottom:items.length?10:0}}>{sub}</div>
+              {items.length===0?<div style={{fontSize:12,color:th.textFaint,fontFamily:"'Outfit',sans-serif"}}>{t.tradeNone}</div>:
                 <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
                   {items.map(s=><span key={s} style={{background:color,color:"#fff",borderRadius:6,fontSize:10,padding:"3px 7px",fontFamily:"'DM Mono',monospace",fontWeight:500}}>{s}</span>)}
                 </div>
@@ -381,6 +419,7 @@ const TWO_LETTER_TEAMS=new Set(["ES","CC"]);
 
 // Shared OTP input component used by both modes
 function OTPInput({boxes,setBoxes,refs,isTwoLetter}){
+  const th=useTheme();
 
   const processInput=(idx,val)=>{
     const isCountry=idx<3;
@@ -427,10 +466,10 @@ function OTPInput({boxes,setBoxes,refs,isTwoLetter}){
   const boxStyle=(i,skip=false)=>({
     width:skip?0:56,height:68,padding:skip?"0":"0 4px",
     overflow:"hidden",opacity:skip?0:1,
-    border:skip?"none":`2px solid ${boxes[i]?"#6366F1":"#E2E8F0"}`,
+    border:skip?"none":`2px solid ${boxes[i]?"#6366F1":th.borderMid}`,
     borderRadius:12,fontFamily:"'DM Mono',monospace",fontWeight:800,fontSize:24,
-    textAlign:"center",color:"#0F172A",
-    background:boxes[i]?"#EEF2FF":"#F8FAFC",
+    textAlign:"center",color:th.text,
+    background:boxes[i]?th.inputBgFocus:th.inputBg,
     outline:"none",cursor:"text",transition:"all 0.15s",
     caretColor:"transparent",
     WebkitAppearance:"none",
@@ -451,14 +490,14 @@ function OTPInput({boxes,setBoxes,refs,isTwoLetter}){
               maxLength={1}
               onChange={e=>!skip&&processInput(i,e.target.value)}
               onKeyDown={e=>!skip&&handleKey(i,e)}
-              onFocus={e=>{if(!skip){e.target.select();e.target.style.borderColor="#6366F1";e.target.style.background="#EEF2FF";}}}
-              onBlur={e=>{e.target.style.borderColor=boxes[i]?"#6366F1":"#E2E8F0";e.target.style.background=boxes[i]?"#EEF2FF":"#F8FAFC";}}
+              onFocus={e=>{if(!skip){e.target.select();e.target.style.borderColor="#6366F1";e.target.style.background=th.inputBgFocus;}}}
+              onBlur={e=>{e.target.style.borderColor=boxes[i]?"#6366F1":th.borderMid;e.target.style.background=boxes[i]?th.inputBgFocus:th.inputBg;}}
               style={boxStyle(i,skip)}
             />
           );
         })}
       </div>
-      <div style={{fontFamily:"'DM Mono',monospace",fontWeight:700,fontSize:20,color:"#CBD5E1",margin:"0 2px"}}>·</div>
+      <div style={{fontFamily:"'DM Mono',monospace",fontWeight:700,fontSize:20,color:th.textFaint,margin:"0 2px"}}>·</div>
       <div style={{display:"flex",gap:6}}>
         {[3,4].map(i=>(
           <input
@@ -470,8 +509,8 @@ function OTPInput({boxes,setBoxes,refs,isTwoLetter}){
             maxLength={1}
             onChange={e=>processInput(i,e.target.value)}
             onKeyDown={e=>handleKey(i,e)}
-            onFocus={e=>{e.target.select();e.target.style.borderColor="#6366F1";e.target.style.background="#EEF2FF";}}
-            onBlur={e=>{e.target.style.borderColor=boxes[i]?"#6366F1":"#E2E8F0";e.target.style.background=boxes[i]?"#EEF2FF":"#F8FAFC";}}
+            onFocus={e=>{e.target.select();e.target.style.borderColor="#6366F1";e.target.style.background=th.inputBgFocus;}}
+            onBlur={e=>{e.target.style.borderColor=boxes[i]?"#6366F1":th.borderMid;e.target.style.background=boxes[i]?th.inputBgFocus:th.inputBg;}}
             style={boxStyle(i)}
           />
         ))}
@@ -511,13 +550,14 @@ function useOTP(){
 }
 
 function TeamInfoBar({tKey,teamData,stickerKey,col,t,stateCfg,stateOf}){
+  const th=useTheme();
   if(!tKey||!teamData)return null;
   return(
-    <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,padding:"10px 14px",background:"#fff",borderRadius:12,border:"1px solid #F1F5F9"}}>
+    <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,padding:"10px 14px",background:th.card,borderRadius:12,border:`1px solid ${th.border}`}}>
       <span style={{fontSize:24}}>{teamData.flag}</span>
       <div>
-        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:15,color:"#0F172A"}}>{tKey}</div>
-        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#94A3B8"}}>{t.names[tKey]}</div>
+        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:15,color:th.text}}>{tKey}</div>
+        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:th.textMuted}}>{t.names[tKey]}</div>
       </div>
       {stickerKey&&(()=>{
         const v=stateOf(stickerKey);const cfg=stateCfg(v);
@@ -532,15 +572,16 @@ function TeamInfoBar({tKey,teamData,stickerKey,col,t,stateCfg,stateOf}){
 }
 
 function QuickSearchPage({col,onToggle,t}){
+  const th=useTheme();
   const [subTab,setSubTab]=useState("search"); // "search" | "add"
   const searchOTP=useOTP();
   const addOTP=useOTP();
   const [lastAdded,setLastAdded]=useState(null);
 
   const stateOf=(s)=>col[s]||0;
-  const stateCfg=(v)=>v===0?{bg:"#F1F5F9",border:"#CBD5E1",text:"#94A3B8",label:t.s0}:
-                       v===1?{bg:"#DCFCE7",border:"#22C55E",text:"#15803D",label:t.s1}:
-                             {bg:"#FEF3C7",border:"#F59E0B",text:"#92400E",label:t.s2};
+  const stateCfg=(v)=>v===0?{bg:th.chipMissing.bg,border:th.chipMissing.border,text:th.chipMissing.text,label:t.s0}:
+                       v===1?{bg:th.chipHave.bg,border:th.chipHave.border,text:th.chipHave.text,label:t.s1}:
+                             {bg:th.chipSpare.bg,border:th.chipSpare.border,text:th.chipSpare.text,label:t.s2};
 
   const handleAdd=()=>{
     if(!addOTP.stickerKey)return;
@@ -556,20 +597,19 @@ function QuickSearchPage({col,onToggle,t}){
 
   return(
     <div style={{maxWidth:600,margin:"0 auto",padding:"20px 16px"}}>
-      {/* Title */}
       <div style={{marginBottom:20}}>
-        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:"#0F172A",letterSpacing:-0.5,marginBottom:4}}>⚡ {t.navSearch}</div>
+        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:th.text,letterSpacing:-0.5,marginBottom:4}}>⚡ {t.navSearch}</div>
       </div>
 
       {/* Sub tabs */}
-      <div style={{display:"flex",background:"#F1F5F9",borderRadius:12,padding:4,gap:3,marginBottom:24}}>
+      <div style={{display:"flex",background:th.tabBg,borderRadius:12,padding:4,gap:3,marginBottom:24}}>
         {[{id:"search",label:t.quickSearchTab},{id:"add",label:t.quickAddTab}].map(({id,label})=>(
           <button key={id} onClick={()=>setSubTab(id)} style={{
             flex:1,padding:"10px 0",borderRadius:9,border:"none",cursor:"pointer",
             fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:14,
-            background:subTab===id?"#fff":"transparent",
-            color:subTab===id?"#0F172A":"#94A3B8",
-            boxShadow:subTab===id?"0 1px 4px rgba(0,0,0,0.08)":"none",
+            background:subTab===id?th.toggleActive:"transparent",
+            color:subTab===id?th.toggleActiveText:th.tabInactiveText,
+            boxShadow:subTab===id?"0 1px 4px rgba(0,0,0,0.12)":"none",
             transition:"all 0.15s",
           }}>{label}</button>
         ))}
@@ -578,32 +618,30 @@ function QuickSearchPage({col,onToggle,t}){
       {/* SEARCH MODE */}
       {subTab==="search"&&(
         <div>
-          <div style={{fontFamily:"'Outfit',sans-serif",fontSize:12,color:"#94A3B8",marginBottom:16,textAlign:"center"}}>{t.quickSearchHint}</div>
+          <div style={{fontFamily:"'Outfit',sans-serif",fontSize:12,color:th.textMuted,marginBottom:16,textAlign:"center"}}>{t.quickSearchHint}</div>
           <div style={{marginBottom:20}}>
             <OTPInput boxes={searchOTP.boxes} setBoxes={searchOTP.setBoxes} refs={searchOTP.refs} isTwoLetter={searchOTP.isTwoLetter}/>
           </div>
           <div style={{display:"flex",justifyContent:"center",marginBottom:20}}>
             <button onClick={()=>searchOTP.reset()} style={{
-              padding:"8px 20px",borderRadius:10,border:"2px solid #E2E8F0",
-              background:"#fff",cursor:"pointer",fontSize:13,fontFamily:"'Outfit',sans-serif",
-              fontWeight:600,color:"#64748B",transition:"all 0.15s",
+              padding:"8px 20px",borderRadius:10,border:`2px solid ${th.borderMid}`,
+              background:th.card,cursor:"pointer",fontSize:13,fontFamily:"'Outfit',sans-serif",
+              fontWeight:600,color:th.textSub,transition:"all 0.15s",
             }}
             onMouseEnter={e=>{e.currentTarget.style.borderColor="#EF4444";e.currentTarget.style.color="#EF4444";}}
-            onMouseLeave={e=>{e.currentTarget.style.borderColor="#E2E8F0";e.currentTarget.style.color="#64748B";}}
+            onMouseLeave={e=>{e.currentTarget.style.borderColor=th.borderMid;e.currentTarget.style.color=th.textSub;}}
             >↺ {t.quickReset}</button>
           </div>
 
           <TeamInfoBar tKey={searchOTP.tKey} teamData={searchOTP.teamData} stickerKey={searchOTP.stickerKey} col={col} t={t} stateCfg={stateCfg} stateOf={stateOf}/>
 
-          {/* Sticker not found */}
           {searchOTP.boxes[0]&&!searchOTP.tKey&&(
-            <div style={{textAlign:"center",padding:32,color:"#CBD5E1",fontFamily:"'Outfit',sans-serif",fontSize:15,fontWeight:600}}>{t.quickNotFound}</div>
+            <div style={{textAlign:"center",padding:32,color:th.textFaint,fontFamily:"'Outfit',sans-serif",fontSize:15,fontWeight:600}}>{t.quickNotFound}</div>
           )}
 
-          {/* All stickers of team when no number */}
           {searchOTP.tKey&&searchOTP.teamData&&!searchOTP.boxes[3]&&(
             <div>
-              <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#94A3B8",marginBottom:10,fontWeight:600}}>
+              <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:th.textMuted,marginBottom:10,fontWeight:600}}>
                 {searchOTP.teamData.stickers.filter(s=>stateOf(s)>=1).length} / {searchOTP.teamData.stickers.length}
               </div>
               <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
@@ -625,29 +663,27 @@ function QuickSearchPage({col,onToggle,t}){
       {/* ADD MODE */}
       {subTab==="add"&&(
         <div>
-          <div style={{fontFamily:"'Outfit',sans-serif",fontSize:12,color:"#94A3B8",marginBottom:16,textAlign:"center"}}>{t.quickAddHint}</div>
+          <div style={{fontFamily:"'Outfit',sans-serif",fontSize:12,color:th.textMuted,marginBottom:16,textAlign:"center"}}>{t.quickAddHint}</div>
           <div style={{marginBottom:20}}>
             <OTPInput boxes={addOTP.boxes} setBoxes={addOTP.setBoxes} refs={addOTP.refs} isTwoLetter={addOTP.isTwoLetter}/>
           </div>
           <div style={{display:"flex",justifyContent:"center",gap:10,marginBottom:20}}>
             <button onClick={()=>addOTP.reset()} style={{
-              padding:"8px 20px",borderRadius:10,border:"2px solid #E2E8F0",
-              background:"#fff",cursor:"pointer",fontSize:13,fontFamily:"'Outfit',sans-serif",
-              fontWeight:600,color:"#64748B",transition:"all 0.15s",
+              padding:"8px 20px",borderRadius:10,border:`2px solid ${th.borderMid}`,
+              background:th.card,cursor:"pointer",fontSize:13,fontFamily:"'Outfit',sans-serif",
+              fontWeight:600,color:th.textSub,transition:"all 0.15s",
             }}
             onMouseEnter={e=>{e.currentTarget.style.borderColor="#EF4444";e.currentTarget.style.color="#EF4444";}}
-            onMouseLeave={e=>{e.currentTarget.style.borderColor="#E2E8F0";e.currentTarget.style.color="#64748B";}}
+            onMouseLeave={e=>{e.currentTarget.style.borderColor=th.borderMid;e.currentTarget.style.color=th.textSub;}}
             >↺ {t.quickReset}</button>
           </div>
 
           <TeamInfoBar tKey={addOTP.tKey} teamData={addOTP.teamData} stickerKey={addOTP.stickerKey} col={col} t={t} stateCfg={stateCfg} stateOf={stateOf}/>
 
-          {/* Not found */}
           {addOTP.boxes[0]&&!addOTP.tKey&&(
-            <div style={{textAlign:"center",padding:32,color:"#CBD5E1",fontFamily:"'Outfit',sans-serif",fontSize:15,fontWeight:600}}>{t.quickNotFound}</div>
+            <div style={{textAlign:"center",padding:32,color:th.textFaint,fontFamily:"'Outfit',sans-serif",fontSize:15,fontWeight:600}}>{t.quickNotFound}</div>
           )}
 
-          {/* Add button — only shows when sticker found */}
           {addOTP.stickerKey&&addOTP.isComplete&&(()=>{
             const v=stateOf(addOTP.stickerKey);
             const cfg=stateCfg(v);
@@ -659,7 +695,7 @@ function QuickSearchPage({col,onToggle,t}){
                 </div>
                 <button onClick={handleAdd} style={{
                   width:"100%",padding:"16px 0",borderRadius:14,border:"none",
-                  background:"#0F172A",color:"#fff",
+                  background:th.btnPrimary,color:th.btnPrimaryText,
                   fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:16,
                   cursor:"pointer",transition:"opacity 0.15s",letterSpacing:-0.3,
                 }}
@@ -672,7 +708,6 @@ function QuickSearchPage({col,onToggle,t}){
             );
           })()}
 
-          {/* Last added */}
           {lastAdded&&(
             <div style={{marginTop:16,padding:"12px 16px",background:"#F0FDF4",borderRadius:12,border:"1px solid #BBF7D0",display:"flex",alignItems:"center",gap:10}}>
               <span style={{fontSize:18}}>✓</span>
@@ -691,6 +726,7 @@ function QuickSearchPage({col,onToggle,t}){
 
 // ─── DUPLICATES PAGE ─────────────────────────────────────────────────────────
 function DuplicatesPage({col,onToggle,t}){
+  const th=useTheme();
   const [search,setSearch]=useState("");
   const teams=useMemo(()=>Object.entries(TEAMS).filter(([k,d])=>{
     const hasDup=d.stickers.some(s=>(col[s]||0)>=2);
@@ -708,31 +744,31 @@ function DuplicatesPage({col,onToggle,t}){
   return(
     <div style={{maxWidth:1240,margin:"0 auto",padding:"20px 20px"}}>
       <div style={{marginBottom:16}}>
-        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:"#0F172A",letterSpacing:-0.5,marginBottom:2}}>🔁 {t.dupTitle}</div>
-        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:13,color:"#94A3B8"}}>{totalSpares} {t.dupTotal}</div>
+        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:th.text,letterSpacing:-0.5,marginBottom:2}}>🔁 {t.dupTitle}</div>
+        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:13,color:th.textMuted}}>{totalSpares} {t.dupTotal}</div>
       </div>
 
       {totalSpares===0?(
-        <div style={{textAlign:"center",padding:80,color:"#CBD5E1",fontFamily:"'Outfit',sans-serif",fontSize:15,fontWeight:600}}>{t.dupNone}</div>
+        <div style={{textAlign:"center",padding:80,color:th.textFaint,fontFamily:"'Outfit',sans-serif",fontSize:15,fontWeight:600}}>{t.dupNone}</div>
       ):(
         <>
           <input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.searchPlaceholder}
-            style={{width:"100%",padding:"10px 14px",borderRadius:10,border:"1.5px solid #E2E8F0",fontFamily:"'Outfit',sans-serif",fontSize:13,outline:"none",marginBottom:14,boxSizing:"border-box"}}
-            onFocus={e=>e.target.style.borderColor="#6366F1"} onBlur={e=>e.target.style.borderColor="#E2E8F0"}
+            style={{width:"100%",padding:"10px 14px",borderRadius:10,border:`1.5px solid ${th.borderMid}`,fontFamily:"'Outfit',sans-serif",fontSize:13,outline:"none",marginBottom:14,boxSizing:"border-box",background:th.card,color:th.text}}
+            onFocus={e=>e.target.style.borderColor="#6366F1"} onBlur={e=>e.target.style.borderColor=th.borderMid}
           />
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:12}}>
             {teams.map(([k,d])=>{
               const dups=d.stickers.filter(s=>(col[s]||0)>=2);
               return(
-                <div key={k} style={{background:"#fff",borderRadius:16,overflow:"hidden",boxShadow:"0 1px 3px rgba(0,0,0,0.06)",border:"1px solid #F1F5F9",borderTop:`3px solid ${d.color}`}}>
+                <div key={k} style={{background:th.card,borderRadius:16,overflow:"hidden",boxShadow:`0 1px 3px ${th.shadow}`,border:`1px solid ${th.border}`,borderTop:`3px solid ${d.color}`}}>
                   <div style={{padding:"12px 14px"}}>
                     <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
                       <span style={{fontSize:20}}>{d.flag}</span>
                       <div>
-                        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:13,color:"#0F172A"}}>{k}</div>
-                        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:10,color:"#94A3B8"}}>{t.names[k]}</div>
+                        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:13,color:th.text}}>{k}</div>
+                        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:10,color:th.textMuted}}>{t.names[k]}</div>
                       </div>
-                      <div style={{marginLeft:"auto",background:"#FEF3C7",color:"#92400E",borderRadius:8,padding:"3px 10px",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:12}}>
+                      <div style={{marginLeft:"auto",background:th.chipSpare.bg,color:th.chipSpare.text,borderRadius:8,padding:"3px 10px",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:12}}>
                         {dups.reduce((a,s)=>a+(col[s]-1),0)}x
                       </div>
                     </div>
@@ -740,12 +776,12 @@ function DuplicatesPage({col,onToggle,t}){
                       {dups.map(s=>{
                         const cnt=col[s]||0;
                         return(
-                          <div key={s} style={{display:"flex",alignItems:"center",gap:4,background:"#FEF3C7",borderRadius:8,padding:"4px 8px",border:"1.5px solid #F59E0B"}}>
-                            <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,fontWeight:700,color:"#92400E"}}>{s}</span>
+                          <div key={s} style={{display:"flex",alignItems:"center",gap:4,background:th.chipSpare.bg,borderRadius:8,padding:"4px 8px",border:`1.5px solid ${th.chipSpare.border}`}}>
+                            <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,fontWeight:700,color:th.chipSpare.text}}>{s}</span>
                             <div style={{display:"flex",gap:2}}>
-                              <button onClick={()=>onToggle(s,Math.max(1,cnt-1))} style={{width:18,height:18,borderRadius:5,border:"1px solid #D97706",background:"#fff",cursor:"pointer",fontSize:11,display:"flex",alignItems:"center",justifyContent:"center",color:"#92400E",fontWeight:700}}>−</button>
-                              <span style={{fontFamily:"'Outfit',sans-serif",fontSize:10,fontWeight:800,color:"#92400E",minWidth:16,textAlign:"center"}}>{cnt-1}x</span>
-                              <button onClick={()=>onToggle(s,cnt+1)} style={{width:18,height:18,borderRadius:5,border:"1px solid #D97706",background:"#fff",cursor:"pointer",fontSize:11,display:"flex",alignItems:"center",justifyContent:"center",color:"#92400E",fontWeight:700}}>+</button>
+                              <button onClick={()=>onToggle(s,Math.max(1,cnt-1))} style={{width:18,height:18,borderRadius:5,border:`1px solid ${th.chipSpare.border}`,background:th.card,cursor:"pointer",fontSize:11,display:"flex",alignItems:"center",justifyContent:"center",color:th.chipSpare.text,fontWeight:700}}>−</button>
+                              <span style={{fontFamily:"'Outfit',sans-serif",fontSize:10,fontWeight:800,color:th.chipSpare.text,minWidth:16,textAlign:"center"}}>{cnt-1}x</span>
+                              <button onClick={()=>onToggle(s,cnt+1)} style={{width:18,height:18,borderRadius:5,border:`1px solid ${th.chipSpare.border}`,background:th.card,cursor:"pointer",fontSize:11,display:"flex",alignItems:"center",justifyContent:"center",color:th.chipSpare.text,fontWeight:700}}>+</button>
                             </div>
                           </div>
                         );
@@ -763,21 +799,40 @@ function DuplicatesPage({col,onToggle,t}){
 }
 
 // ─── SETTINGS PAGE ───────────────────────────────────────────────────────────
-function SettingsPage({lang,setLang,col,setCol,t,fileRef,backup,restore}){
+function SettingsPage({lang,setLang,col,setCol,t,fileRef,backup,restore,darkMode,setDarkMode}){
+  const th=useTheme();
   return(
     <div style={{maxWidth:600,margin:"0 auto",padding:"20px 20px"}}>
-      <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:"#0F172A",letterSpacing:-0.5,marginBottom:20}}>⚙️ {t.settingsTitle}</div>
+      <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:th.text,letterSpacing:-0.5,marginBottom:20}}>⚙️ {t.settingsTitle}</div>
+
+      {/* Dark mode */}
+      <SettingsSection title={darkMode?"Dark Mode":"Light Mode"}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+          <span style={{fontFamily:"'Outfit',sans-serif",fontSize:13,color:th.textSub}}>{darkMode?"☀️ Açık moda geç":"🌙 Koyu moda geç"}</span>
+          <button onClick={()=>setDarkMode(d=>!d)} style={{
+            width:52,height:28,borderRadius:99,border:"none",cursor:"pointer",
+            background:darkMode?"#6366F1":"#E2E8F0",
+            position:"relative",transition:"background 0.2s",flexShrink:0,
+          }}>
+            <div style={{
+              position:"absolute",top:3,left:darkMode?26:3,
+              width:22,height:22,borderRadius:99,background:"#fff",
+              transition:"left 0.2s",boxShadow:"0 1px 4px rgba(0,0,0,0.2)"
+            }}/>
+          </button>
+        </div>
+      </SettingsSection>
 
       {/* Language */}
       <SettingsSection title={t.settingsLang}>
-        <div style={{display:"flex",background:"#F1F5F9",borderRadius:10,padding:3,gap:2,width:"fit-content"}}>
+        <div style={{display:"flex",background:th.toggleBg,borderRadius:10,padding:3,gap:2,width:"fit-content"}}>
           {["tr","en"].map(l=>(
             <button key={l} onClick={()=>setLang(l)} style={{
               padding:"8px 20px",borderRadius:8,border:"none",cursor:"pointer",
               fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,letterSpacing:0.5,
-              background:lang===l?"#fff":"transparent",
-              color:lang===l?"#0F172A":"#94A3B8",
-              boxShadow:lang===l?"0 1px 3px rgba(0,0,0,0.1)":"none",
+              background:lang===l?th.toggleActive:"transparent",
+              color:lang===l?th.toggleActiveText:th.toggleInactiveText,
+              boxShadow:lang===l?"0 1px 3px rgba(0,0,0,0.15)":"none",
               transition:"all 0.15s"
             }}>{l.toUpperCase()}</button>
           ))}
@@ -797,18 +852,18 @@ function SettingsPage({lang,setLang,col,setCol,t,fileRef,backup,restore}){
       <SettingsSection title={t.settingsReset}>
         <button onClick={()=>{if(window.confirm(t.resetConfirm))setCol({});}} style={{
           padding:"10px 20px",borderRadius:10,border:"1.5px solid #FEE2E2",
-          background:"#fff",color:"#EF4444",fontFamily:"'Outfit',sans-serif",
+          background:"transparent",color:"#EF4444",fontFamily:"'Outfit',sans-serif",
           fontWeight:700,fontSize:13,cursor:"pointer"
         }}>↺ {t.settingsReset}</button>
       </SettingsSection>
 
       {/* About */}
       <SettingsSection title={t.settingsAbout}>
-        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:13,color:"#64748B",lineHeight:1.8}}>
-          <div style={{fontWeight:800,color:"#0F172A",fontSize:15,marginBottom:6}}>MyStickerFolio</div>
+        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:13,color:th.textSub,lineHeight:1.8}}>
+          <div style={{fontWeight:800,color:th.text,fontSize:15,marginBottom:6}}>MyStickerFolio</div>
           <div style={{marginBottom:8}}>FIFA World Cup 2026 sticker koleksiyoncuları için geliştirilmiş ücretsiz bir takip uygulamasıdır. Eksiklerini gör, fazlalarını listele, arkadaşlarınla takas yap.</div>
-          <div style={{color:"#94A3B8",fontSize:12,marginBottom:4}}>Geliştirici</div>
-          <div style={{fontWeight:700,color:"#0F172A",marginBottom:4}}>Kaan Işık</div>
+          <div style={{color:th.textMuted,fontSize:12,marginBottom:4}}>Geliştirici</div>
+          <div style={{fontWeight:700,color:th.text,marginBottom:4}}>Kaan Işık</div>
           <a href="https://github.com/kaantium" target="_blank" rel="noopener noreferrer" style={{color:"#6366F1",fontWeight:600,textDecoration:"none",fontSize:13}}>github.com/kaantium</a>
         </div>
       </SettingsSection>
@@ -817,9 +872,10 @@ function SettingsPage({lang,setLang,col,setCol,t,fileRef,backup,restore}){
 }
 
 function SettingsSection({title,children}){
+  const th=useTheme();
   return(
-    <div style={{background:"#fff",borderRadius:14,padding:"16px 18px",marginBottom:12,border:"1px solid #F1F5F9"}}>
-      <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:12,color:"#94A3B8",letterSpacing:0.5,marginBottom:12,textTransform:"uppercase"}}>{title}</div>
+    <div style={{background:th.card,borderRadius:14,padding:"16px 18px",marginBottom:12,border:`1px solid ${th.border}`}}>
+      <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:12,color:th.textMuted,letterSpacing:0.5,marginBottom:12,textTransform:"uppercase"}}>{title}</div>
       {children}
     </div>
   );
@@ -827,6 +883,7 @@ function SettingsSection({title,children}){
 
 // ─── ALBUM PAGE ───────────────────────────────────────────────────────────────
 function AlbumPage({col,onToggle,t,modal,setModal,filter,setFilter,search,setSearch,readonly}){
+  const th=useTheme();
   const teams=useMemo(()=>Object.entries(TEAMS).filter(([k,d])=>{
     if(search){const q=search.toLowerCase();return k.toLowerCase().includes(q)||(t.names[k]||"").toLowerCase().includes(q);}
     if(filter==="missing")return d.stickers.some(s=>!(col[s]));
@@ -842,52 +899,52 @@ function AlbumPage({col,onToggle,t,modal,setModal,filter,setFilter,search,setSea
       {/* STAT ROW */}
       <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:16}}>
         {[
-          {label:t.statTotal,val:stats.total,color:"#6366F1",bg:"#EEF2FF"},
-          {label:t.statHave,val:stats.have,color:"#22C55E",bg:"#F0FDF4"},
-          {label:t.statMissing,val:stats.missing,color:"#EF4444",bg:"#FEF2F2"},
-          {label:t.statSpare,val:stats.spareCount,color:"#F59E0B",bg:"#FFFBEB"},
+          {label:t.statTotal,val:stats.total,color:"#6366F1",bg:th.statTotalBg},
+          {label:t.statHave,val:stats.have,color:"#22C55E",bg:th.statHaveBg},
+          {label:t.statMissing,val:stats.missing,color:"#EF4444",bg:th.statMissingBg},
+          {label:t.statSpare,val:stats.spareCount,color:"#F59E0B",bg:th.statSpareBg},
         ].map(({label,val,color,bg})=>(
           <div key={label} style={{background:bg,borderRadius:14,padding:"14px 16px",textAlign:"center"}}>
             <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:26,color,lineHeight:1}}>{val}</div>
-            <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color,opacity:0.7,marginTop:4,fontWeight:600}}>{label}</div>
+            <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color,opacity:0.8,marginTop:4,fontWeight:600}}>{label}</div>
           </div>
         ))}
       </div>
 
       {/* PROGRESS */}
-      <div style={{background:"#fff",borderRadius:14,padding:"14px 18px",marginBottom:16,border:"1px solid #F1F5F9"}}>
+      <div style={{background:th.card,borderRadius:14,padding:"14px 18px",marginBottom:16,border:`1px solid ${th.border}`}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:8}}>
-          <span style={{fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,color:"#64748B"}}>{t.progress}</span>
-          <span style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:pct>80?"#22C55E":"#0F172A"}}>{pct}<span style={{fontSize:14,color:"#94A3B8"}}>%</span></span>
+          <span style={{fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,color:th.textSub}}>{t.progress}</span>
+          <span style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:pct>80?"#22C55E":th.text}}>{pct}<span style={{fontSize:14,color:th.textMuted}}>%</span></span>
         </div>
-        <div style={{height:8,background:"#F1F5F9",borderRadius:99,overflow:"hidden"}}>
+        <div style={{height:8,background:th.progressBg,borderRadius:99,overflow:"hidden"}}>
           <div style={{height:"100%",width:`${pct}%`,borderRadius:99,transition:"width 0.6s ease",background:"linear-gradient(90deg,#E63946 0%,#F77F00 25%,#FCBF49 50%,#2DC653 75%,#4361EE 100%)"}}/>
         </div>
         <div style={{display:"flex",justifyContent:"space-between",marginTop:6}}>
-          <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,color:"#CBD5E1"}}>{stats.have}/{stats.total}</span>
-          <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,color:"#CBD5E1"}}>{stats.missing} {t.statMissing.toLowerCase()}</span>
+          <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,color:th.textFaint}}>{stats.have}/{stats.total}</span>
+          <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,color:th.textFaint}}>{stats.missing} {t.statMissing.toLowerCase()}</span>
         </div>
       </div>
 
       {/* LEGEND + CONTROLS */}
       <div style={{display:"flex",gap:10,marginBottom:16,flexWrap:"wrap",alignItems:"center"}}>
-        <div style={{display:"flex",gap:8,background:"#fff",borderRadius:10,padding:"8px 12px",border:"1px solid #F1F5F9"}}>
-          {[[t.s0,"#F1F5F9","#94A3B8"],[t.s1,"#DCFCE7","#22C55E"],[t.s2,"#FEF3C7","#F59E0B"]].map(([lbl,bg,c])=>(
+        <div style={{display:"flex",gap:8,background:th.card,borderRadius:10,padding:"8px 12px",border:`1px solid ${th.border}`}}>
+          {[[t.s0,th.chipMissing.bg,th.chipMissing.border],[t.s1,th.chipHave.bg,th.chipHave.border],[t.s2,th.chipSpare.bg,th.chipSpare.border]].map(([lbl,bg,c])=>(
             <div key={lbl} style={{display:"flex",alignItems:"center",gap:5}}>
               <div style={{width:14,height:14,borderRadius:4,background:bg,border:`1.5px solid ${c}`}}/>
-              <span style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#64748B",fontWeight:600}}>{lbl}</span>
+              <span style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:th.textSub,fontWeight:600}}>{lbl}</span>
             </div>
           ))}
         </div>
-        <span style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#CBD5E1"}}>{t.hint}</span>
+        <span style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:th.textFaint}}>{t.hint}</span>
         <div style={{flex:1,minWidth:160,position:"relative"}}>
           <span style={{position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",fontSize:14,pointerEvents:"none"}}>🔍</span>
           <input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.searchPlaceholder}
-            style={{width:"100%",padding:"9px 12px 9px 36px",borderRadius:10,border:"1.5px solid #E2E8F0",fontFamily:"'Outfit',sans-serif",fontSize:13,outline:"none",background:"#fff",color:"#0F172A",boxSizing:"border-box"}}
-            onFocus={e=>e.target.style.borderColor="#6366F1"} onBlur={e=>e.target.style.borderColor="#E2E8F0"}
+            style={{width:"100%",padding:"9px 12px 9px 36px",borderRadius:10,border:`1.5px solid ${th.borderMid}`,fontFamily:"'Outfit',sans-serif",fontSize:13,outline:"none",background:th.card,color:th.text,boxSizing:"border-box"}}
+            onFocus={e=>e.target.style.borderColor="#6366F1"} onBlur={e=>e.target.style.borderColor=th.borderMid}
           />
         </div>
-        <div style={{display:"flex",background:"#F1F5F9",borderRadius:10,padding:3,gap:2}}>
+        <div style={{display:"flex",background:th.tabBg,borderRadius:10,padding:3,gap:2}}>
           {[{id:"all",l:t.fAll},{id:"missing",l:t.fMissing},{id:"spare",l:t.fSpare}].map(({id,l})=>(
             <TabBtn key={id} active={filter===id} onClick={()=>setFilter(id)}>{l}</TabBtn>
           ))}
@@ -900,7 +957,7 @@ function AlbumPage({col,onToggle,t,modal,setModal,filter,setFilter,search,setSea
           <TeamCard key={k} tKey={k} data={d} col={col} onToggle={onToggle} filter={filter} t={t} readonly={readonly}/>
         ))}
       </div>
-      {teams.length===0&&<div style={{textAlign:"center",padding:"80px 0",color:"#CBD5E1",fontFamily:"'Outfit',sans-serif",fontSize:16,fontWeight:600}}>{t.noResults}</div>}
+      {teams.length===0&&<div style={{textAlign:"center",padding:"80px 0",color:th.textFaint,fontFamily:"'Outfit',sans-serif",fontSize:16,fontWeight:600}}>{t.noResults}</div>}
       <div style={{height:48}}/>
     </div>
   );
@@ -908,36 +965,41 @@ function AlbumPage({col,onToggle,t,modal,setModal,filter,setFilter,search,setSea
 
 // ─── SHARED UI ───────────────────────────────────────────────────────────────
 function PrimaryBtn({onClick,children,active,style={}}){
+  const th=useTheme();
   return(
-    <button onClick={onClick} style={{width:"100%",padding:"13px 0",borderRadius:12,border:"none",background:active?"#22C55E":"#0F172A",color:"#fff",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:15,cursor:"pointer",transition:"background 0.2s",...style}}
+    <button onClick={onClick} style={{width:"100%",padding:"13px 0",borderRadius:12,border:"none",background:active?"#22C55E":th.btnPrimary,color:th.btnPrimaryText,fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:15,cursor:"pointer",transition:"background 0.2s",...style}}
       onMouseEnter={e=>e.currentTarget.style.opacity="0.9"} onMouseLeave={e=>e.currentTarget.style.opacity="1"}
     >{children}</button>
   );
 }
 function TabBtn({active,onClick,children}){
+  const th=useTheme();
   return(
-    <button onClick={onClick} style={{padding:"8px 16px",borderRadius:9,border:"none",cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:13,background:active?"#0F172A":"transparent",color:active?"#fff":"#64748B",transition:"all 0.15s"}}>{children}</button>
+    <button onClick={onClick} style={{padding:"8px 16px",borderRadius:9,border:"none",cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:13,background:active?th.tabActive:"transparent",color:active?th.tabActiveText:th.tabInactiveText,transition:"all 0.15s"}}>{children}</button>
   );
 }
 function GhostBtn({onClick,children}){
+  const th=useTheme();
   return(
-    <button onClick={onClick} style={{padding:"8px 14px",borderRadius:10,border:"1.5px solid #E2E8F0",background:"#fff",color:"#475569",fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:13,cursor:"pointer",transition:"all 0.15s",whiteSpace:"nowrap"}}
-      onMouseEnter={e=>{e.currentTarget.style.borderColor="#94A3B8";e.currentTarget.style.color="#0F172A";}}
-      onMouseLeave={e=>{e.currentTarget.style.borderColor="#E2E8F0";e.currentTarget.style.color="#475569";}}
+    <button onClick={onClick} style={{padding:"8px 14px",borderRadius:10,border:`1.5px solid ${th.btnGhostBorder}`,background:th.card,color:th.btnGhostText,fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:13,cursor:"pointer",transition:"all 0.15s",whiteSpace:"nowrap"}}
+      onMouseEnter={e=>{e.currentTarget.style.borderColor=th.textMuted;e.currentTarget.style.color=th.text;}}
+      onMouseLeave={e=>{e.currentTarget.style.borderColor=th.btnGhostBorder;e.currentTarget.style.color=th.btnGhostText;}}
     >{children}</button>
   );
 }
 function SolidBtn({onClick,children}){
+  const th=useTheme();
   return(
-    <button onClick={onClick} style={{padding:"8px 18px",borderRadius:10,border:"none",background:"#0F172A",color:"#fff",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,cursor:"pointer",transition:"opacity 0.15s",whiteSpace:"nowrap"}}
+    <button onClick={onClick} style={{padding:"8px 18px",borderRadius:10,border:"none",background:th.btnPrimary,color:th.btnPrimaryText,fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,cursor:"pointer",transition:"opacity 0.15s",whiteSpace:"nowrap"}}
       onMouseEnter={e=>e.currentTarget.style.opacity="0.85"} onMouseLeave={e=>e.currentTarget.style.opacity="1"}
     >{children}</button>
   );
 }
 function Toast({msg,onDone}){
+  const th=useTheme();
   useEffect(()=>{const id=setTimeout(onDone,2200);return()=>clearTimeout(id);},[onDone]);
   return(
-    <div style={{position:"fixed",bottom:80,left:"50%",transform:"translateX(-50%)",background:"#0F172A",color:"#fff",padding:"12px 24px",borderRadius:12,fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:14,boxShadow:"0 8px 32px rgba(0,0,0,0.25)",zIndex:600,animation:"slideUp 0.25s ease",whiteSpace:"nowrap"}}>
+    <div style={{position:"fixed",bottom:90,left:"50%",transform:"translateX(-50%)",background:th.btnPrimary,color:th.btnPrimaryText,padding:"12px 24px",borderRadius:12,fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:14,boxShadow:`0 8px 32px ${th.shadow}`,zIndex:600,animation:"slideUp 0.25s ease",whiteSpace:"nowrap"}}>
       ✓ {msg}
     </div>
   );
@@ -945,6 +1007,7 @@ function Toast({msg,onDone}){
 
 // ─── BOTTOM NAV ──────────────────────────────────────────────────────────────
 function BottomNav({tab,setTab,t,sparesCount}){
+  const th=useTheme();
   const items=[
     {id:"album",icon:"📋",label:t.navAlbum},
     {id:"duplicates",icon:"🔁",label:t.navDup,badge:sparesCount>0?sparesCount:null},
@@ -952,19 +1015,48 @@ function BottomNav({tab,setTab,t,sparesCount}){
     {id:"settings",icon:"⚙️",label:t.navSettings},
   ];
   return(
-    <nav style={{position:"fixed",bottom:0,left:0,right:0,background:"#fff",borderTop:"1px solid #F1F5F9",zIndex:90,display:"flex",boxShadow:"0 -4px 20px rgba(0,0,0,0.06)"}}>
-      {items.map(({id,icon,label,badge})=>(
-        <button key={id} onClick={()=>setTab(id)} style={{
-          flex:1,padding:"10px 4px 12px",border:"none",background:"none",cursor:"pointer",
-          display:"flex",flexDirection:"column",alignItems:"center",gap:3,
-          color:tab===id?"#0F172A":"#94A3B8",transition:"color 0.15s",position:"relative"
-        }}>
-          <span style={{fontSize:20,lineHeight:1}}>{icon}</span>
-          <span style={{fontFamily:"'Outfit',sans-serif",fontSize:10,fontWeight:tab===id?700:500}}>{label}</span>
-          {tab===id&&<div style={{position:"absolute",top:0,left:"50%",transform:"translateX(-50%)",width:24,height:2,background:"#0F172A",borderRadius:99}}/>}
-          {badge&&<div style={{position:"absolute",top:6,right:"calc(50% - 18px)",background:"#EF4444",color:"#fff",fontSize:8,fontWeight:800,borderRadius:99,padding:"1px 4px",fontFamily:"'Outfit',sans-serif",lineHeight:1.4}}>{badge>99?"99+":badge}</div>}
-        </button>
-      ))}
+    <nav style={{
+      position:"fixed",bottom:0,left:0,right:0,
+      background:th.navBg,
+      borderTop:`1.5px solid ${th.navBorder}`,
+      zIndex:90,display:"flex",
+      boxShadow:`0 -4px 24px ${th.shadow}`,
+      paddingBottom:"env(safe-area-inset-bottom,0px)",
+    }}>
+      {items.map(({id,icon,label,badge})=>{
+        const active=tab===id;
+        return(
+          <button key={id} onClick={()=>setTab(id)} style={{
+            flex:1,padding:"8px 4px 10px",border:"none",cursor:"pointer",
+            display:"flex",flexDirection:"column",alignItems:"center",gap:4,
+            background:active?th.navActiveBg:"transparent",
+            color:active?th.navActive:th.navInactive,
+            transition:"all 0.15s",position:"relative",
+            borderTop:`2px solid ${active?th.navActive:"transparent"}`,
+          }}>
+            <span style={{
+              fontSize:22,lineHeight:1,
+              filter:active?"none":"grayscale(0.3) opacity(0.6)",
+              transition:"filter 0.15s"
+            }}>{icon}</span>
+            <span style={{
+              fontFamily:"'Outfit',sans-serif",
+              fontSize:11,
+              fontWeight:active?800:500,
+              letterSpacing:active?-0.3:0,
+            }}>{label}</span>
+            {badge&&(
+              <div style={{
+                position:"absolute",top:6,right:"calc(50% - 20px)",
+                background:"#EF4444",color:"#fff",
+                fontSize:8,fontWeight:800,borderRadius:99,
+                padding:"1px 4px",fontFamily:"'Outfit',sans-serif",lineHeight:1.4,
+                minWidth:14,textAlign:"center",
+              }}>{badge>99?"99+":badge}</div>
+            )}
+          </button>
+        );
+      })}
     </nav>
   );
 }
@@ -999,19 +1091,43 @@ export default function App(){
   const [toast,setToast]=useState(null);
   const fileRef=useRef();
   const [readonly,setReadonly]=useState(()=>!!getShareHash());
+
+  // ── DARK MODE ──
+  const [darkMode,setDarkMode]=useState(()=>{
+    const saved=localStorage.getItem("msf_dark");
+    if(saved!==null)return saved==="1";
+    return window.matchMedia?.("(prefers-color-scheme: dark)").matches||false;
+  });
+  const th=darkMode?DARK:LIGHT;
+
+  useEffect(()=>{
+    localStorage.setItem("msf_dark",darkMode?"1":"0");
+    document.documentElement.style.background=th.bg;
+    document.body.style.background=th.bg;
+    document.body.style.colorScheme=darkMode?"dark":"light";
+  },[darkMode,th.bg]);
+
+  // Listen to system preference changes
+  useEffect(()=>{
+    const mq=window.matchMedia?.("(prefers-color-scheme: dark)");
+    if(!mq)return;
+    const onChange=(e)=>{
+      const saved=localStorage.getItem("msf_dark");
+      if(saved===null)setDarkMode(e.matches);
+    };
+    mq.addEventListener("change",onChange);
+    return()=>mq.removeEventListener("change",onChange);
+  },[]);
+
   const t=T[lang];
 
   // iOS Safari sometimes fires hashchange after initial render
   useEffect(()=>{
     const onHash=()=>{
       const shareHash=getShareHash();
-      if(shareHash){
-        setCol(decode(shareHash));
-        setReadonly(true);
-      }
+      if(shareHash){setCol(decode(shareHash));setReadonly(true);}
     };
     window.addEventListener("hashchange",onHash);
-    // Also check once after mount (iOS delay)
     const timer=setTimeout(onHash,300);
     return()=>{window.removeEventListener("hashchange",onHash);clearTimeout(timer);};
   },[]);
@@ -1019,23 +1135,21 @@ export default function App(){
   useEffect(()=>{if(!readonly)try{localStorage.setItem("msf2",JSON.stringify(col));}catch{};},[col,readonly]);
   useEffect(()=>{try{localStorage.setItem("msf_lang",lang);}catch{};},[lang]);
 
-  // toggle: if forceVal provided, set directly; else cycle 0->1->2->3->...->0(back to 1 after 5)
   const toggle=useCallback((id,forceVal)=>{
     setCol(p=>{
       if(forceVal!==undefined)return{...p,[id]:forceVal};
       const c=p[id]||0;
-      // cycle: 0->1->2->3->4->5->1 (max 5 copies)
-      const next=c===0?1:c>=5?1:c+1;
-      // if next is 1 but was already 1, go to 0
-      const final=c===1&&next===2?2:c===0?1:c>=5?0:c+1;
+      const final=c===0?1:c>=5?0:c+1;
       return{...p,[id]:final};
     });
   },[]);
 
-  // simpler toggle for album: 0->1->2->0
   const albumToggle=useCallback((id,forceVal)=>{
     setCol(p=>{
-      if(forceVal!==undefined)return{...p,[id]:forceVal===0?undefined:forceVal,...(forceVal===0?{[id]:undefined}:{[id]:forceVal})};
+      if(forceVal!==undefined){
+        if(forceVal===0){const r={...p};delete r[id];return r;}
+        return{...p,[id]:forceVal};
+      }
       const c=p[id]||0;
       const next=(c+1)%3;
       if(next===0){const r={...p};delete r[id];return r;}
@@ -1043,7 +1157,6 @@ export default function App(){
     });
   },[]);
 
-  // spare page toggle: direct set
   const spareToggle=useCallback((id,val)=>{
     setCol(p=>{
       if(val<=0){const r={...p};delete r[id];return r;}
@@ -1067,34 +1180,52 @@ export default function App(){
   };
 
   return(
-    <>
+    <ThemeCtx.Provider value={th}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap');
         *{box-sizing:border-box;margin:0;padding:0;}
-        body{background:#F8FAFC;}
+        body{background:${th.bg};transition:background 0.2s;}
         @keyframes slideUp{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
         ::-webkit-scrollbar{width:6px;height:6px}
-        ::-webkit-scrollbar-track{background:#F1F5F9}
-        ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:99px}
-        input::placeholder{color:#94A3B8}
+        ::-webkit-scrollbar-track{background:${th.scrollTrack}}
+        ::-webkit-scrollbar-thumb{background:${th.scrollThumb};border-radius:99px}
+        input::placeholder{color:${th.textMuted}}
+        input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;}
       `}</style>
-      <div style={{minHeight:"100vh",background:"#F8FAFC",fontFamily:"'Outfit',sans-serif",paddingBottom:70}}>
+      <div style={{minHeight:"100vh",background:th.bg,fontFamily:"'Outfit',sans-serif",paddingBottom:72,transition:"background 0.2s"}}>
 
         {/* HEADER */}
-        <header style={{background:"#fff",borderBottom:"1px solid #F1F5F9",position:"sticky",top:0,zIndex:100}}>
+        <header style={{background:th.card,borderBottom:`1.5px solid ${th.border}`,position:"sticky",top:0,zIndex:100,boxShadow:`0 1px 8px ${th.shadow}`}}>
           <div style={{height:3,background:"linear-gradient(90deg,#E63946,#F77F00,#FCBF49,#2DC653,#4361EE)"}}/>
           <div style={{maxWidth:1240,margin:"0 auto",padding:"10px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
             <div style={{display:"flex",alignItems:"center",gap:10}}>
               <div style={{width:38,height:38,borderRadius:12,background:"linear-gradient(135deg,#E63946,#4361EE)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,boxShadow:"0 2px 8px rgba(99,102,241,0.3)"}}>⚽</div>
               <div>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:18,color:"#0F172A",letterSpacing:-0.5}}>MyStickerFolio</div>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontSize:10,color:"#94A3B8",fontWeight:500}}>{t.tagline}</div>
+                <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:18,color:th.text,letterSpacing:-0.5}}>MyStickerFolio</div>
+                <div style={{fontFamily:"'Outfit',sans-serif",fontSize:10,color:th.textMuted,fontWeight:500}}>{t.tagline}</div>
               </div>
             </div>
             <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-              <div style={{display:"flex",background:"#F1F5F9",borderRadius:10,padding:3,gap:2}}>
+              {/* Dark mode toggle */}
+              <button onClick={()=>setDarkMode(d=>!d)} style={{
+                width:36,height:36,borderRadius:10,border:`1.5px solid ${th.borderMid}`,
+                background:th.card,cursor:"pointer",fontSize:18,
+                display:"flex",alignItems:"center",justifyContent:"center",
+                transition:"all 0.2s",flexShrink:0,
+              }}
+              title={darkMode?"Light mode":"Dark mode"}
+              >{darkMode?"☀️":"🌙"}</button>
+              {/* Lang toggle */}
+              <div style={{display:"flex",background:th.toggleBg,borderRadius:10,padding:3,gap:2}}>
                 {["tr","en"].map(l=>(
-                  <button key={l} onClick={()=>setLang(l)} style={{padding:"5px 12px",borderRadius:8,border:"none",cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:12,letterSpacing:0.5,background:lang===l?"#fff":"transparent",color:lang===l?"#0F172A":"#94A3B8",boxShadow:lang===l?"0 1px 3px rgba(0,0,0,0.1)":"none",transition:"all 0.15s"}}>{l.toUpperCase()}</button>
+                  <button key={l} onClick={()=>setLang(l)} style={{
+                    padding:"5px 12px",borderRadius:8,border:"none",cursor:"pointer",
+                    fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:12,letterSpacing:0.5,
+                    background:lang===l?th.toggleActive:"transparent",
+                    color:lang===l?th.toggleActiveText:th.toggleInactiveText,
+                    boxShadow:lang===l?"0 1px 3px rgba(0,0,0,0.15)":"none",
+                    transition:"all 0.15s"
+                  }}>{l.toUpperCase()}</button>
                 ))}
               </div>
               {!readonly&&<>
@@ -1111,16 +1242,14 @@ export default function App(){
         {tab==="album"&&<AlbumPage col={col} onToggle={albumToggle} t={t} modal={modal} setModal={setModal} filter={filter} setFilter={setFilter} search={search} setSearch={setSearch} readonly={readonly}/>}
         {tab==="duplicates"&&<DuplicatesPage col={col} onToggle={spareToggle} t={t}/>}
         {tab==="search"&&<QuickSearchPage col={col} onToggle={albumToggle} t={t}/>}
-        {tab==="settings"&&<SettingsPage lang={lang} setLang={setLang} col={col} setCol={setCol} t={t} fileRef={fileRef} backup={backup} restore={restore}/>}
+        {tab==="settings"&&<SettingsPage lang={lang} setLang={setLang} col={col} setCol={setCol} t={t} fileRef={fileRef} backup={backup} restore={restore} darkMode={darkMode} setDarkMode={setDarkMode}/>}
 
-        {/* BOTTOM NAV */}
         {!readonly&&<BottomNav tab={tab} setTab={setTab} t={t} sparesCount={stats.spareCount}/>}
 
-        {/* MODALS */}
         {modal==="share"&&<ShareModal col={col} t={t} onClose={()=>setModal(null)}/>}
         {modal==="trade"&&<TradeModal col={col} t={t} onClose={()=>setModal(null)}/>}
         {toast&&<Toast msg={toast} onDone={()=>setToast(null)}/>}
       </div>
-    </>
+    </ThemeCtx.Provider>
   );
 }
