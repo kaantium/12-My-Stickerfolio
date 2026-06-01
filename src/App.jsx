@@ -161,7 +161,377 @@ const T = {
   }
 };
 
-// ─── DATA ────────────────────────────────────────────────────────────────────
+// Language selector options
+const LANG_OPTIONS = [
+  {code:"tr", label:"Türkçe (Turkish)"},
+  {code:"en", label:"English (English)"},
+  {code:"fr", label:"Français (French)"},
+  {code:"de", label:"Deutsch (German)"},
+  {code:"es", label:"Español (Spanish)"},
+  {code:"pt", label:"Português (Portuguese)"},
+  {code:"it", label:"Italiano (Italian)"},
+  {code:"ja", label:"日本語 (Japanese)"},
+  {code:"ko", label:"한국어 (Korean)"},
+  {code:"ar", label:"العربية (Arabic)"},
+];
+
+// Extend T with new languages
+Object.assign(T, {
+  fr: {
+    tagline:"FIFA Coupe du Monde 2026",
+    statTotal:"Total",statHave:"J'ai",statMissing:"Manquant",statSpare:"En double",
+    progress:"Progression",s0:"Manquant",s1:"J'ai",s2:"Double",
+    hint:"Un clic: Manquant → J'ai → Double",
+    searchPlaceholder:"Chercher équipe…  BRA · France · Allemagne",
+    fAll:"Tout",fMissing:"Manquants",fSpare:"Doubles",
+    btnTrade:"Échange",btnShare:"Partager",btnBackup:"Sauvegarder",btnRestore:"Restaurer",
+    resetConfirm:"Réinitialiser toute la collection?",noResults:"Aucun résultat",
+    shareTitle:"Partager la collection",shareAll:"Tout",shareMissing:"Mes manquants",shareSpare:"Mes doubles",
+    copyLink:"Copier le lien",copied:"Copié!",
+    tradeTitle:"Analyse d'échange",tradeSub:"Coller le lien de partage de l'autre personne",
+    tradeBtn:"Analyser",tradeInvalid:"Lien invalide.",
+    tradeGive:"Je peux donner",tradeGet:"Il peut donner",
+    tradeGiveSub:n=>`Mes doubles, ses manquants — ${n} sticker(s)`,
+    tradeGetSub:n=>`Ses doubles, mes manquants — ${n} sticker(s)`,
+    tradeNone:"Aucune correspondance",tradePlaceholder:"https://mystickerfolio.com/#share=…",
+    backupDone:"Sauvegarde téléchargée!",restoreSuccess:"Collection chargée!",restoreFail:"Impossible de lire le fichier.",
+    quickSearch:"Recherche rapide",quickSub:"Code pays + numéro",quickHint:"Cliquer: Manquant → J'ai → Double",
+    quickNotFound:"Sticker introuvable",quickPlaceholder:"BRA, FRA, ESP…",quickNumPlaceholder:"1-20",
+    quickSearchTab:"Rechercher",quickAddTab:"Ajout rapide",
+    quickSearchHint:"Voir le statut du sticker — rien n'est ajouté",
+    quickAddHint:"Quand le sticker est détecté, appuyer sur Ajouter",
+    quickReset:"Réinitialiser",quickAddBtn:"Ajouter",quickAddSpare:"Ajouter double",
+    completeSection:"Tout compléter",resetSection:"Réinitialiser la section",
+    dupTitle:"Mes doubles",dupTotal:"stickers en double au total",dupNone:"Pas encore de doubles",
+    navAlbum:"Album",navDup:"Doubles",navSearch:"Actions rapides",navSettings:"Paramètres",
+    settingsTitle:"Paramètres",settingsLang:"Langue",settingsReset:"Réinitialiser la collection",
+    settingsBackup:"Sauvegarder",settingsRestore:"Restaurer",settingsAbout:"À propos",
+    aboutDesc:"Application gratuite de suivi de stickers pour les collectionneurs de la Coupe du Monde FIFA 2026.",
+    aboutDev:"Développeur",settingsFaq:"Questions fréquentes",
+    darkModeOn:"☀️ Mode clair",darkModeOff:"🌙 Mode sombre",
+    faq:[
+      {q:"Pourquoi le lien de partage est-il si long?",a:"L'application n'a pas de système de compte. Toute votre collection est intégrée dans le lien — aucune donnée personnelle n'est stockée sur un serveur."},
+      {q:"Comment ouvrir ma collection sur un autre appareil?",a:"Appuyez sur Partager et copiez le lien. Ouvrez-le sur n'importe quel appareil. Pour modifier: Paramètres > Sauvegarder pour télécharger un JSON, puis chargez-le sur le nouvel appareil."},
+      {q:"Puis-je perdre mes données?",a:"Les données sont enregistrées dans le stockage local du navigateur. Elles peuvent être perdues si vous effacez l'historique. Sauvegardez régulièrement."},
+      {q:"Comment fonctionne l'échange?",a:"Partagez votre lien et obtenez celui de l'autre personne. Appuyez sur Échange, collez leur lien et analysez. L'app fait les correspondances automatiquement."},
+      {q:"J'ai fait une erreur, puis-je annuler?",a:"Appuyez à nouveau sur le sticker pour changer son état: Manquant → J'ai → Double. Pour réinitialiser une équipe entière, appuyez sur le bouton ⋯."},
+      {q:"L'application fonctionne-t-elle sans internet?",a:"Le premier chargement nécessite une connexion. Ensuite la plupart des fonctions marchent hors ligne."},
+      {q:"Que se passe-t-il si je change de téléphone?",a:"Paramètres > Sauvegarder, enregistrez le fichier dans le cloud. Sur le nouveau téléphone, ouvrez le site et allez dans Paramètres > Restaurer."},
+      {q:"Comment ajouter l'application à l'écran d'accueil?",a:"Dans Safari: Partager > Sur l'écran d'accueil. Dans Chrome: menu du navigateur. Elle s'ouvre comme une app native."},
+    ],
+    names:{FWC:"Coupe du Monde",MEX:"Mexique",RSA:"Afrique du Sud",KOR:"Corée du Sud",CZE:"Tchéquie",CAN:"Canada",BIH:"Bosnie-Herzégovine",QAT:"Qatar",SUI:"Suisse",BRA:"Brésil",MAR:"Maroc",HAI:"Haïti",SCO:"Écosse",USA:"États-Unis",PAR:"Paraguay",AUS:"Australie",TUR:"Turquie",GER:"Allemagne",CUW:"Curaçao",CIV:"Côte d'Ivoire",ECU:"Équateur",NED:"Pays-Bas",JPN:"Japon",SWE:"Suède",TUN:"Tunisie",BEL:"Belgique",EGY:"Égypte",IRN:"Iran",NZL:"Nouvelle-Zélande",ESP:"Espagne",CPV:"Cap-Vert",KSA:"Arabie Saoudite",URU:"Uruguay",FRA:"France",SEN:"Sénégal",IRQ:"Irak",NOR:"Norvège",ARG:"Argentine",ALG:"Algérie",AUT:"Autriche",JOR:"Jordanie",POR:"Portugal",COD:"RD Congo",UZB:"Ouzbékistan",COL:"Colombie",ENG:"Angleterre",CRO:"Croatie",GHA:"Ghana",PAN:"Panama",CC:"Coca-Cola",ES:"Stickers vedettes"}
+  },
+  de: {
+    tagline:"FIFA Weltmeisterschaft 2026",
+    statTotal:"Gesamt",statHave:"Ich habe",statMissing:"Fehlend",statSpare:"Doppelt",
+    progress:"Fortschritt",s0:"Fehlend",s1:"Habe ich",s2:"Doppelt",
+    hint:"Ein Klick: Fehlend → Habe ich → Doppelt",
+    searchPlaceholder:"Team suchen…  BRA · Deutschland · Spanien",
+    fAll:"Alle",fMissing:"Fehlende",fSpare:"Doppelte",
+    btnTrade:"Tauschen",btnShare:"Teilen",btnBackup:"Sichern",btnRestore:"Laden",
+    resetConfirm:"Gesamte Sammlung zurücksetzen?",noResults:"Keine Ergebnisse",
+    shareTitle:"Sammlung teilen",shareAll:"Alle",shareMissing:"Meine fehlenden",shareSpare:"Meine doppelten",
+    copyLink:"Link kopieren",copied:"Kopiert!",
+    tradeTitle:"Tauschanalyse",tradeSub:"Link der anderen Person einfügen",
+    tradeBtn:"Analysieren",tradeInvalid:"Ungültiger Link.",
+    tradeGive:"Ich kann geben",tradeGet:"Sie können geben",
+    tradeGiveSub:n=>`Meine Doppelten, ihre Fehlenden — ${n} Sticker`,
+    tradeGetSub:n=>`Ihre Doppelten, meine Fehlenden — ${n} Sticker`,
+    tradeNone:"Keine Übereinstimmungen",tradePlaceholder:"https://mystickerfolio.com/#share=…",
+    backupDone:"Sicherung heruntergeladen!",restoreSuccess:"Sammlung geladen!",restoreFail:"Datei konnte nicht gelesen werden.",
+    quickSearch:"Schnellsuche",quickSub:"Ländercode + Nummer",quickHint:"Klicken: Fehlend → Habe ich → Doppelt",
+    quickNotFound:"Sticker nicht gefunden",quickPlaceholder:"BRA, GER, ESP…",quickNumPlaceholder:"1-20",
+    quickSearchTab:"Suchen",quickAddTab:"Schnell hinzufügen",
+    quickSearchHint:"Sticker-Status anzeigen — nichts wird hinzugefügt",
+    quickAddHint:"Wenn der Sticker erkannt wird, auf Hinzufügen drücken",
+    quickReset:"Zurücksetzen",quickAddBtn:"Hinzufügen",quickAddSpare:"Doppelten hinzufügen",
+    completeSection:"Alle abschließen",resetSection:"Abschnitt zurücksetzen",
+    dupTitle:"Meine Doppelten",dupTotal:"doppelte Sticker insgesamt",dupNone:"Noch keine Doppelten",
+    navAlbum:"Album",navDup:"Doppelte",navSearch:"Schnellaktionen",navSettings:"Einstellungen",
+    settingsTitle:"Einstellungen",settingsLang:"Sprache",settingsReset:"Sammlung zurücksetzen",
+    settingsBackup:"Sichern",settingsRestore:"Laden",settingsAbout:"Über",
+    aboutDesc:"Kostenlose Sticker-Tracking-App für FIFA Weltmeisterschaft 2026 Sammler.",
+    aboutDev:"Entwickler",settingsFaq:"Häufig gestellte Fragen",
+    darkModeOn:"☀️ Heller Modus",darkModeOff:"🌙 Dunkler Modus",
+    faq:[
+      {q:"Warum ist der Link so lang?",a:"Die App hat kein Konto-System. Ihre gesamte Sammlung ist in den Link eingebettet — keine persönlichen Daten werden gespeichert."},
+      {q:"Wie öffne ich meine Sammlung auf einem anderen Gerät?",a:"Tippen Sie auf Teilen und kopieren Sie den Link. Öffnen Sie ihn auf einem anderen Gerät. Zum Bearbeiten: Einstellungen > Sichern."},
+      {q:"Kann ich meine Daten verlieren?",a:"Daten werden im lokalen Browserspeicher gespeichert. Sie können verloren gehen, wenn Sie den Browserverlauf löschen. Sichern Sie regelmäßig."},
+      {q:"Wie funktioniert der Tausch?",a:"Teilen Sie Ihren Link und erhalten Sie den der anderen Person. Tippen Sie auf Tauschen, fügen Sie deren Link ein und analysieren Sie. Die App gleicht automatisch ab."},
+      {q:"Ich habe einen Fehler gemacht, kann ich es rückgängig machen?",a:"Tippen Sie erneut auf den Sticker, um den Status zu wechseln: Fehlend → Habe ich → Doppelt. Für eine ganze Mannschaft: ⋯ Schaltfläche."},
+      {q:"Funktioniert die App ohne Internet?",a:"Das erste Laden benötigt eine Verbindung. Danach funktionieren die meisten Funktionen offline."},
+      {q:"Was passiert, wenn ich das Telefon wechsle?",a:"Einstellungen > Sichern, Datei in der Cloud speichern. Auf dem neuen Gerät: Website öffnen und Einstellungen > Laden."},
+      {q:"Wie füge ich die App zum Startbildschirm hinzu?",a:"In Safari: Teilen > Zum Home-Bildschirm. In Chrome: Browsermenü verwenden. Sie öffnet sich wie eine native App."},
+    ],
+    names:{FWC:"WM-Special",MEX:"Mexiko",RSA:"Südafrika",KOR:"Südkorea",CZE:"Tschechien",CAN:"Kanada",BIH:"Bosnien-Herzegowina",QAT:"Katar",SUI:"Schweiz",BRA:"Brasilien",MAR:"Marokko",HAI:"Haiti",SCO:"Schottland",USA:"USA",PAR:"Paraguay",AUS:"Australien",TUR:"Türkei",GER:"Deutschland",CUW:"Curaçao",CIV:"Elfenbeinküste",ECU:"Ecuador",NED:"Niederlande",JPN:"Japan",SWE:"Schweden",TUN:"Tunesien",BEL:"Belgien",EGY:"Ägypten",IRN:"Iran",NZL:"Neuseeland",ESP:"Spanien",CPV:"Kap Verde",KSA:"Saudi-Arabien",URU:"Uruguay",FRA:"Frankreich",SEN:"Senegal",IRQ:"Irak",NOR:"Norwegen",ARG:"Argentinien",ALG:"Algerien",AUT:"Österreich",JOR:"Jordanien",POR:"Portugal",COD:"DR Kongo",UZB:"Usbekistan",COL:"Kolumbien",ENG:"England",CRO:"Kroatien",GHA:"Ghana",PAN:"Panama",CC:"Coca-Cola",ES:"Star-Sticker"}
+  },
+  es: {
+    tagline:"FIFA Copa del Mundo 2026",
+    statTotal:"Total",statHave:"Tengo",statMissing:"Falta",statSpare:"Repetido",
+    progress:"Progreso",s0:"Falta",s1:"Tengo",s2:"Repetido",
+    hint:"Un toque: Falta → Tengo → Repetido",
+    searchPlaceholder:"Buscar equipo…  BRA · España · Alemania",
+    fAll:"Todos",fMissing:"Faltantes",fSpare:"Repetidos",
+    btnTrade:"Intercambio",btnShare:"Compartir",btnBackup:"Guardar",btnRestore:"Cargar",
+    resetConfirm:"¿Reiniciar toda la colección?",noResults:"Sin resultados",
+    shareTitle:"Compartir colección",shareAll:"Todos",shareMissing:"Mis faltantes",shareSpare:"Mis repetidos",
+    copyLink:"Copiar enlace",copied:"¡Copiado!",
+    tradeTitle:"Análisis de intercambio",tradeSub:"Pegar el enlace de la otra persona",
+    tradeBtn:"Analizar",tradeInvalid:"Enlace inválido.",
+    tradeGive:"Puedo dar",tradeGet:"Puede dar",
+    tradeGiveSub:n=>`Mis repetidos, sus faltantes — ${n} sticker(s)`,
+    tradeGetSub:n=>`Sus repetidos, mis faltantes — ${n} sticker(s)`,
+    tradeNone:"Sin coincidencias",tradePlaceholder:"https://mystickerfolio.com/#share=…",
+    backupDone:"¡Copia descargada!",restoreSuccess:"¡Colección cargada!",restoreFail:"No se pudo leer el archivo.",
+    quickSearch:"Búsqueda rápida",quickSub:"Código de país + número",quickHint:"Tocar: Falta → Tengo → Repetido",
+    quickNotFound:"Sticker no encontrado",quickPlaceholder:"BRA, ESP, MEX…",quickNumPlaceholder:"1-20",
+    quickSearchTab:"Buscar",quickAddTab:"Agregar rápido",
+    quickSearchHint:"Ver estado del sticker — no se agrega nada",
+    quickAddHint:"Cuando se detecte el sticker, presionar Agregar",
+    quickReset:"Reiniciar",quickAddBtn:"Agregar",quickAddSpare:"Agregar repetido",
+    completeSection:"Completar todo",resetSection:"Reiniciar sección",
+    dupTitle:"Mis repetidos",dupTotal:"stickers repetidos en total",dupNone:"Aún no hay repetidos",
+    navAlbum:"Álbum",navDup:"Repetidos",navSearch:"Acciones rápidas",navSettings:"Ajustes",
+    settingsTitle:"Ajustes",settingsLang:"Idioma",settingsReset:"Reiniciar colección",
+    settingsBackup:"Guardar",settingsRestore:"Cargar",settingsAbout:"Acerca de",
+    aboutDesc:"App gratuita de seguimiento de stickers para coleccionistas de la Copa del Mundo FIFA 2026.",
+    aboutDev:"Desarrollador",settingsFaq:"Preguntas frecuentes",
+    darkModeOn:"☀️ Modo claro",darkModeOff:"🌙 Modo oscuro",
+    faq:[
+      {q:"¿Por qué el enlace es tan largo?",a:"La app no tiene sistema de cuentas. Toda tu colección está integrada en el enlace — no se guarda ningún dato personal en ningún servidor."},
+      {q:"¿Cómo abro mi colección en otro dispositivo?",a:"Toca Compartir y copia el enlace. Ábrelo en cualquier dispositivo. Para editar: Ajustes > Guardar."},
+      {q:"¿Puedo perder mis datos?",a:"Los datos se guardan en el almacenamiento local del navegador. Pueden perderse si borras el historial. Guarda regularmente."},
+      {q:"¿Cómo funciona el intercambio?",a:"Comparte tu enlace y obtén el de la otra persona. Toca Intercambio, pega su enlace y analiza. La app hace las coincidencias automáticamente."},
+      {q:"Cometí un error al marcar un sticker, ¿puedo deshacerlo?",a:"Toca el sticker de nuevo para cambiar su estado: Falta → Tengo → Repetido. Para reiniciar un equipo entero, toca el botón ⋯."},
+      {q:"¿La app funciona sin internet?",a:"La primera carga requiere conexión. Después la mayoría de funciones funcionan sin conexión."},
+      {q:"¿Qué pasa si cambio de teléfono?",a:"Ajustes > Guardar, guarda el archivo en la nube. En el nuevo teléfono abre el sitio y ve a Ajustes > Cargar."},
+      {q:"¿Cómo añado la app a la pantalla de inicio?",a:"En Safari: Compartir > Añadir a pantalla de inicio. En Chrome: menú del navegador. Se abre como una app nativa."},
+    ],
+    names:{FWC:"Especial Mundial",MEX:"México",RSA:"Sudáfrica",KOR:"Corea del Sur",CZE:"Chequia",CAN:"Canadá",BIH:"Bosnia-Herzegovina",QAT:"Catar",SUI:"Suiza",BRA:"Brasil",MAR:"Marruecos",HAI:"Haití",SCO:"Escocia",USA:"EE.UU.",PAR:"Paraguay",AUS:"Australia",TUR:"Turquía",GER:"Alemania",CUW:"Curazao",CIV:"Costa de Marfil",ECU:"Ecuador",NED:"Países Bajos",JPN:"Japón",SWE:"Suecia",TUN:"Túnez",BEL:"Bélgica",EGY:"Egipto",IRN:"Irán",NZL:"Nueva Zelanda",ESP:"España",CPV:"Cabo Verde",KSA:"Arabia Saudí",URU:"Uruguay",FRA:"Francia",SEN:"Senegal",IRQ:"Irak",NOR:"Noruega",ARG:"Argentina",ALG:"Argelia",AUT:"Austria",JOR:"Jordania",POR:"Portugal",COD:"RD Congo",UZB:"Uzbekistán",COL:"Colombia",ENG:"Inglaterra",CRO:"Croacia",GHA:"Ghana",PAN:"Panamá",CC:"Coca-Cola",ES:"Stickers estrella"}
+  },
+  pt: {
+    tagline:"FIFA Copa do Mundo 2026",
+    statTotal:"Total",statHave:"Tenho",statMissing:"Falta",statSpare:"Repetido",
+    progress:"Progresso",s0:"Falta",s1:"Tenho",s2:"Repetido",
+    hint:"Um toque: Falta → Tenho → Repetido",
+    searchPlaceholder:"Buscar equipe…  BRA · Portugal · Alemanha",
+    fAll:"Todos",fMissing:"Faltantes",fSpare:"Repetidos",
+    btnTrade:"Troca",btnShare:"Partilhar",btnBackup:"Guardar",btnRestore:"Carregar",
+    resetConfirm:"Repor toda a coleção?",noResults:"Sem resultados",
+    shareTitle:"Partilhar coleção",shareAll:"Todos",shareMissing:"Meus faltantes",shareSpare:"Meus repetidos",
+    copyLink:"Copiar link",copied:"Copiado!",
+    tradeTitle:"Análise de troca",tradeSub:"Colar o link da outra pessoa",
+    tradeBtn:"Analisar",tradeInvalid:"Link inválido.",
+    tradeGive:"Posso dar",tradeGet:"Pode dar",
+    tradeGiveSub:n=>`Meus repetidos, seus faltantes — ${n} sticker(s)`,
+    tradeGetSub:n=>`Seus repetidos, meus faltantes — ${n} sticker(s)`,
+    tradeNone:"Sem correspondências",tradePlaceholder:"https://mystickerfolio.com/#share=…",
+    backupDone:"Cópia transferida!",restoreSuccess:"Coleção carregada!",restoreFail:"Não foi possível ler o ficheiro.",
+    quickSearch:"Pesquisa rápida",quickSub:"Código do país + número",quickHint:"Tocar: Falta → Tenho → Repetido",
+    quickNotFound:"Sticker não encontrado",quickPlaceholder:"BRA, POR, ESP…",quickNumPlaceholder:"1-20",
+    quickSearchTab:"Pesquisar",quickAddTab:"Adicionar rápido",
+    quickSearchHint:"Ver estado do sticker — nada é adicionado",
+    quickAddHint:"Quando o sticker for detetado, pressionar Adicionar",
+    quickReset:"Repor",quickAddBtn:"Adicionar",quickAddSpare:"Adicionar repetido",
+    completeSection:"Completar tudo",resetSection:"Repor secção",
+    dupTitle:"Meus repetidos",dupTotal:"stickers repetidos no total",dupNone:"Ainda sem repetidos",
+    navAlbum:"Álbum",navDup:"Repetidos",navSearch:"Ações rápidas",navSettings:"Definições",
+    settingsTitle:"Definições",settingsLang:"Idioma",settingsReset:"Repor coleção",
+    settingsBackup:"Guardar",settingsRestore:"Carregar",settingsAbout:"Sobre",
+    aboutDesc:"App gratuita de acompanhamento de stickers para colecionadores da Copa do Mundo FIFA 2026.",
+    aboutDev:"Desenvolvedor",settingsFaq:"Perguntas frequentes",
+    darkModeOn:"☀️ Modo claro",darkModeOff:"🌙 Modo escuro",
+    faq:[
+      {q:"Por que o link é tão longo?",a:"A app não tem sistema de contas. Toda a sua coleção está integrada no link — nenhum dado pessoal é guardado em nenhum servidor."},
+      {q:"Como abro a minha coleção noutro dispositivo?",a:"Toque em Partilhar e copie o link. Abra-o em qualquer dispositivo. Para editar: Definições > Guardar."},
+      {q:"Posso perder os meus dados?",a:"Os dados são guardados no armazenamento local do navegador. Podem perder-se se limpar o histórico. Guarde regularmente."},
+      {q:"Como funciona a troca?",a:"Partilhe o seu link e obtenha o da outra pessoa. Toque em Troca, cole o link e analise. A app faz as correspondências automaticamente."},
+      {q:"Cometi um erro ao marcar um sticker, posso desfazer?",a:"Toque novamente no sticker para mudar o estado: Falta → Tenho → Repetido. Para reiniciar uma equipa, toque no botão ⋯."},
+      {q:"A app funciona sem internet?",a:"O primeiro carregamento precisa de conexão. Depois a maioria das funções funciona offline."},
+      {q:"O que acontece se mudar de telemóvel?",a:"Definições > Guardar, guarde o ficheiro na nuvem. No novo dispositivo abra o site e vá a Definições > Carregar."},
+      {q:"Como adiciono a app ao ecrã inicial?",a:"No Safari: Partilhar > Adicionar ao ecrã inicial. No Chrome: menu do navegador. Abre como uma app nativa."},
+    ],
+    names:{FWC:"Especial Mundial",MEX:"México",RSA:"África do Sul",KOR:"Coreia do Sul",CZE:"Chéquia",CAN:"Canadá",BIH:"Bósnia-Herzegovina",QAT:"Catar",SUI:"Suíça",BRA:"Brasil",MAR:"Marrocos",HAI:"Haiti",SCO:"Escócia",USA:"EUA",PAR:"Paraguai",AUS:"Austrália",TUR:"Turquia",GER:"Alemanha",CUW:"Curaçao",CIV:"Costa do Marfim",ECU:"Equador",NED:"Países Baixos",JPN:"Japão",SWE:"Suécia",TUN:"Tunísia",BEL:"Bélgica",EGY:"Egito",IRN:"Irão",NZL:"Nova Zelândia",ESP:"Espanha",CPV:"Cabo Verde",KSA:"Arábia Saudita",URU:"Uruguai",FRA:"França",SEN:"Senegal",IRQ:"Iraque",NOR:"Noruega",ARG:"Argentina",ALG:"Argélia",AUT:"Áustria",JOR:"Jordânia",POR:"Portugal",COD:"RD Congo",UZB:"Uzbequistão",COL:"Colômbia",ENG:"Inglaterra",CRO:"Croácia",GHA:"Gana",PAN:"Panamá",CC:"Coca-Cola",ES:"Stickers estrela"}
+  },
+  it: {
+    tagline:"FIFA Coppa del Mondo 2026",
+    statTotal:"Totale",statHave:"Ce l'ho",statMissing:"Mancante",statSpare:"Doppione",
+    progress:"Completamento",s0:"Mancante",s1:"Ce l'ho",s2:"Doppione",
+    hint:"Un tocco: Mancante → Ce l'ho → Doppione",
+    searchPlaceholder:"Cerca squadra…  BRA · Italia · Germania",
+    fAll:"Tutti",fMissing:"Mancanti",fSpare:"Doppioni",
+    btnTrade:"Scambio",btnShare:"Condividi",btnBackup:"Salva",btnRestore:"Carica",
+    resetConfirm:"Azzerare tutta la collezione?",noResults:"Nessun risultato",
+    shareTitle:"Condividi collezione",shareAll:"Tutti",shareMissing:"Miei mancanti",shareSpare:"Miei doppioni",
+    copyLink:"Copia link",copied:"Copiato!",
+    tradeTitle:"Analisi scambio",tradeSub:"Incolla il link di condivisione dell'altra persona",
+    tradeBtn:"Analizza",tradeInvalid:"Link non valido.",
+    tradeGive:"Posso dare",tradeGet:"Può dare",
+    tradeGiveSub:n=>`Miei doppioni, suoi mancanti — ${n} sticker`,
+    tradeGetSub:n=>`Suoi doppioni, miei mancanti — ${n} sticker`,
+    tradeNone:"Nessuna corrispondenza",tradePlaceholder:"https://mystickerfolio.com/#share=…",
+    backupDone:"Backup scaricato!",restoreSuccess:"Collezione caricata!",restoreFail:"Impossibile leggere il file.",
+    quickSearch:"Ricerca rapida",quickSub:"Codice paese + numero",quickHint:"Toccare: Mancante → Ce l'ho → Doppione",
+    quickNotFound:"Sticker non trovato",quickPlaceholder:"BRA, ITA, ESP…",quickNumPlaceholder:"1-20",
+    quickSearchTab:"Cerca",quickAddTab:"Aggiunta rapida",
+    quickSearchHint:"Visualizza stato sticker — niente viene aggiunto",
+    quickAddHint:"Quando lo sticker viene rilevato, premere Aggiungi",
+    quickReset:"Azzera",quickAddBtn:"Aggiungi",quickAddSpare:"Aggiungi doppione",
+    completeSection:"Completa tutto",resetSection:"Azzera sezione",
+    dupTitle:"Miei doppioni",dupTotal:"sticker doppioni in totale",dupNone:"Ancora nessun doppione",
+    navAlbum:"Album",navDup:"Doppioni",navSearch:"Azioni rapide",navSettings:"Impostazioni",
+    settingsTitle:"Impostazioni",settingsLang:"Lingua",settingsReset:"Azzera collezione",
+    settingsBackup:"Salva",settingsRestore:"Carica",settingsAbout:"Informazioni",
+    aboutDesc:"App gratuita per il tracciamento degli sticker per i collezionisti della Coppa del Mondo FIFA 2026.",
+    aboutDev:"Sviluppatore",settingsFaq:"Domande frequenti",
+    darkModeOn:"☀️ Modalità chiara",darkModeOff:"🌙 Modalità scura",
+    faq:[
+      {q:"Perché il link di condivisione è così lungo?",a:"L'app non ha un sistema di account. L'intera collezione è incorporata nel link — nessun dato personale viene memorizzato su server."},
+      {q:"Come apro la mia collezione su un altro dispositivo?",a:"Tocca Condividi e copia il link. Aprilo su qualsiasi dispositivo. Per modificare: Impostazioni > Salva."},
+      {q:"Posso perdere i miei dati?",a:"I dati vengono salvati nella memoria locale del browser. Possono andare persi se si cancella la cronologia. Salva regolarmente."},
+      {q:"Come funziona lo scambio?",a:"Condividi il tuo link e ottieni quello dell'altra persona. Tocca Scambio, incolla il link e analizza. L'app abbina automaticamente."},
+      {q:"Ho fatto un errore, posso annullarlo?",a:"Tocca di nuovo lo sticker per cambiare stato: Mancante → Ce l'ho → Doppione. Per azzerare una squadra intera, tocca il pulsante ⋯."},
+      {q:"L'app funziona senza internet?",a:"Il primo caricamento richiede una connessione. Poi la maggior parte delle funzioni funziona offline."},
+      {q:"Cosa succede se cambio telefono?",a:"Impostazioni > Salva, salva il file nel cloud. Sul nuovo dispositivo apri il sito e vai in Impostazioni > Carica."},
+      {q:"Come aggiungo l'app alla schermata iniziale?",a:"In Safari: Condividi > Aggiungi a schermata Home. In Chrome: menu del browser. Si apre come un'app nativa."},
+    ],
+    names:{FWC:"Speciale Mondiale",MEX:"Messico",RSA:"Sudafrica",KOR:"Corea del Sud",CZE:"Cechia",CAN:"Canada",BIH:"Bosnia-Erzegovina",QAT:"Qatar",SUI:"Svizzera",BRA:"Brasile",MAR:"Marocco",HAI:"Haiti",SCO:"Scozia",USA:"USA",PAR:"Paraguay",AUS:"Australia",TUR:"Turchia",GER:"Germania",CUW:"Curaçao",CIV:"Costa d'Avorio",ECU:"Ecuador",NED:"Paesi Bassi",JPN:"Giappone",SWE:"Svezia",TUN:"Tunisia",BEL:"Belgio",EGY:"Egitto",IRN:"Iran",NZL:"Nuova Zelanda",ESP:"Spagna",CPV:"Capo Verde",KSA:"Arabia Saudita",URU:"Uruguay",FRA:"Francia",SEN:"Senegal",IRQ:"Iraq",NOR:"Norvegia",ARG:"Argentina",ALG:"Algeria",AUT:"Austria",JOR:"Giordania",POR:"Portogallo",COD:"RD Congo",UZB:"Uzbekistan",COL:"Colombia",ENG:"Inghilterra",CRO:"Croazia",GHA:"Ghana",PAN:"Panama",CC:"Coca-Cola",ES:"Sticker stella"}
+  },
+  ja: {
+    tagline:"FIFA ワールドカップ 2026",
+    statTotal:"合計",statHave:"持っている",statMissing:"不足",statSpare:"ダブり",
+    progress:"完成度",s0:"不足",s1:"あり",s2:"ダブり",
+    hint:"タップで切替: 不足 → あり → ダブり",
+    searchPlaceholder:"チームを検索…  BRA · 日本 · ドイツ",
+    fAll:"すべて",fMissing:"不足",fSpare:"ダブり",
+    btnTrade:"交換",btnShare:"共有",btnBackup:"バックアップ",btnRestore:"読み込む",
+    resetConfirm:"コレクションをリセットしますか？",noResults:"結果なし",
+    shareTitle:"コレクションを共有",shareAll:"すべて",shareMissing:"不足リスト",shareSpare:"ダブりリスト",
+    copyLink:"リンクをコピー",copied:"コピーしました！",
+    tradeTitle:"交換分析",tradeSub:"相手の共有リンクを貼り付け",
+    tradeBtn:"分析",tradeInvalid:"無効なリンク。",
+    tradeGive:"渡せるもの",tradeGet:"もらえるもの",
+    tradeGiveSub:n=>`自分のダブり・相手の不足 — ${n}枚`,
+    tradeGetSub:n=>`相手のダブり・自分の不足 — ${n}枚`,
+    tradeNone:"一致なし",tradePlaceholder:"https://mystickerfolio.com/#share=…",
+    backupDone:"バックアップ完了！",restoreSuccess:"読み込み完了！",restoreFail:"ファイルを読み込めません。",
+    quickSearch:"クイック検索",quickSub:"国コード＋番号を入力",quickHint:"タップ: 不足 → あり → ダブり",
+    quickNotFound:"シールが見つかりません",quickPlaceholder:"BRA, JPN, ESP…",quickNumPlaceholder:"1-20",
+    quickSearchTab:"検索",quickAddTab:"追加",
+    quickSearchHint:"ステータス確認のみ — 変更なし",
+    quickAddHint:"シールを検出したら追加ボタンを押す",
+    quickReset:"リセット",quickAddBtn:"追加",quickAddSpare:"ダブりを追加",
+    completeSection:"すべて完了",resetSection:"セクションをリセット",
+    dupTitle:"ダブりリスト",dupTotal:"枚のダブり",dupNone:"ダブりはまだありません",
+    navAlbum:"アルバム",navDup:"ダブり",navSearch:"クイック操作",navSettings:"設定",
+    settingsTitle:"設定",settingsLang:"言語",settingsReset:"コレクションをリセット",
+    settingsBackup:"バックアップ",settingsRestore:"読み込む",settingsAbout:"アプリについて",
+    aboutDesc:"FIFA ワールドカップ 2026 のシールコレクターのための無料追跡アプリです。",
+    aboutDev:"開発者",settingsFaq:"よくある質問",
+    darkModeOn:"☀️ ライトモード",darkModeOff:"🌙 ダークモード",
+    faq:[
+      {q:"共有リンクが長いのはなぜ？",a:"アカウント不要。コレクション全体がリンクに埋め込まれており、サーバーに個人データは保存されません。"},
+      {q:"別デバイスで開くには？",a:"「共有」でリンクをコピーして、別デバイスで開きます。編集するには設定 > バックアップ。"},
+      {q:"データが消えることはある？",a:"データはブラウザのローカルストレージに保存されます。履歴削除で消える可能性があります。定期的にバックアップを。"},
+      {q:"交換はどう使う？",a:"自分のリンクを共有し、相手のリンクをもらう。「交換」から相手のリンクを貼り付けて分析。"},
+      {q:"マークを間違えた場合は？",a:"スティッカーをもう一度タップしてステータスを変更: 不足 → あり → ダブり。チーム全体をリセットするには⋯ボタンを押す。"},
+      {q:"オフラインでも使える？",a:"初回読み込みにはインターネットが必要です。その後はほとんどの機能がオフラインで動作します。"},
+      {q:"スマホを変えたらどうなる？",a:"設定 > バックアップでJSONファイルをダウンロードし、クラウドに保存。新しい端末でサイトを開き、設定 > 読み込むから復元。"},
+      {q:"ホーム画面に追加できる？",a:"Safariで共有 > ホーム画面に追加。ChromeはブラウザメニューからAdd to Home Screenを選択。"},
+    ],
+    names:{FWC:"ワールドカップ特別",MEX:"メキシコ",RSA:"南アフリカ",KOR:"韓国",CZE:"チェコ",CAN:"カナダ",BIH:"ボスニア・ヘルツェゴビナ",QAT:"カタール",SUI:"スイス",BRA:"ブラジル",MAR:"モロッコ",HAI:"ハイチ",SCO:"スコットランド",USA:"アメリカ",PAR:"パラグアイ",AUS:"オーストラリア",TUR:"トルコ",GER:"ドイツ",CUW:"キュラソー",CIV:"コートジボワール",ECU:"エクアドル",NED:"オランダ",JPN:"日本",SWE:"スウェーデン",TUN:"チュニジア",BEL:"ベルギー",EGY:"エジプト",IRN:"イラン",NZL:"ニュージーランド",ESP:"スペイン",CPV:"カーボベルデ",KSA:"サウジアラビア",URU:"ウルグアイ",FRA:"フランス",SEN:"セネガル",IRQ:"イラク",NOR:"ノルウェー",ARG:"アルゼンチン",ALG:"アルジェリア",AUT:"オーストリア",JOR:"ヨルダン",POR:"ポルトガル",COD:"コンゴ民主共和国",UZB:"ウズベキスタン",COL:"コロンビア",ENG:"イングランド",CRO:"クロアチア",GHA:"ガーナ",PAN:"パナマ",CC:"コカ・コーラ",ES:"スターシール"}
+  },
+  ko: {
+    tagline:"FIFA 월드컵 2026",
+    statTotal:"합계",statHave:"보유",statMissing:"없음",statSpare:"중복",
+    progress:"완성도",s0:"없음",s1:"보유",s2:"중복",
+    hint:"탭으로 전환: 없음 → 보유 → 중복",
+    searchPlaceholder:"팀 검색…  BRA · 한국 · 독일",
+    fAll:"전체",fMissing:"없는 것",fSpare:"중복",
+    btnTrade:"교환",btnShare:"공유",btnBackup:"백업",btnRestore:"불러오기",
+    resetConfirm:"컬렉션을 초기화할까요?",noResults:"결과 없음",
+    shareTitle:"컬렉션 공유",shareAll:"전체",shareMissing:"없는 스티커",shareSpare:"중복 스티커",
+    copyLink:"링크 복사",copied:"복사됨!",
+    tradeTitle:"교환 분석",tradeSub:"상대방의 공유 링크를 붙여넣기",
+    tradeBtn:"분석",tradeInvalid:"유효하지 않은 링크.",
+    tradeGive:"내가 줄 수 있음",tradeGet:"상대가 줄 수 있음",
+    tradeGiveSub:n=>`내 중복, 상대 부족 — ${n}장`,
+    tradeGetSub:n=>`상대 중복, 내 부족 — ${n}장`,
+    tradeNone:"일치 없음",tradePlaceholder:"https://mystickerfolio.com/#share=…",
+    backupDone:"백업 완료!",restoreSuccess:"불러오기 완료!",restoreFail:"파일을 읽을 수 없습니다.",
+    quickSearch:"빠른 검색",quickSub:"국가 코드 + 번호 입력",quickHint:"탭: 없음 → 보유 → 중복",
+    quickNotFound:"스티커를 찾을 수 없음",quickPlaceholder:"BRA, KOR, ESP…",quickNumPlaceholder:"1-20",
+    quickSearchTab:"검색",quickAddTab:"빠른 추가",
+    quickSearchHint:"상태 확인만 — 변경 없음",
+    quickAddHint:"스티커가 인식되면 추가 버튼을 누르세요",
+    quickReset:"초기화",quickAddBtn:"추가",quickAddSpare:"중복 추가",
+    completeSection:"전체 완료",resetSection:"섹션 초기화",
+    dupTitle:"중복 스티커",dupTotal:"장 중복",dupNone:"아직 중복 없음",
+    navAlbum:"앨범",navDup:"중복",navSearch:"빠른 작업",navSettings:"설정",
+    settingsTitle:"설정",settingsLang:"언어",settingsReset:"컬렉션 초기화",
+    settingsBackup:"백업",settingsRestore:"불러오기",settingsAbout:"앱 정보",
+    aboutDesc:"FIFA 월드컵 2026 스티커 수집가를 위한 무료 추적 앱입니다.",
+    aboutDev:"개발자",settingsFaq:"자주 묻는 질문",
+    darkModeOn:"☀️ 라이트 모드",darkModeOff:"🌙 다크 모드",
+    faq:[
+      {q:"공유 링크가 긴 이유는?",a:"계정 시스템이 없습니다. 전체 컬렉션이 링크에 내장되어 있으며 서버에 개인 데이터가 저장되지 않습니다."},
+      {q:"다른 기기에서 여는 방법은?",a:"공유 버튼을 눌러 링크를 복사하세요. 다른 기기에서 열면 그대로 나타납니다. 편집하려면 설정 > 백업."},
+      {q:"데이터가 사라질 수 있나요?",a:"데이터는 브라우저 로컬 저장소에 저장됩니다. 브라우저 기록을 지우면 사라질 수 있습니다. 정기적으로 백업하세요."},
+      {q:"교환은 어떻게 사용하나요?",a:"내 링크를 공유하고 상대방의 링크를 받으세요. 교환 버튼을 누르고 링크를 붙여넣어 분석합니다."},
+      {q:"스티커를 잘못 표시했어요, 취소할 수 있나요?",a:"스티커를 다시 탭하여 상태를 변경하세요: 없음 → 보유 → 중복. 팀 전체를 초기화하려면 ⋯ 버튼을 사용하세요."},
+      {q:"인터넷 없이 사용할 수 있나요?",a:"첫 로드 시 인터넷이 필요합니다. 이후 대부분의 기능은 오프라인에서도 작동합니다."},
+      {q:"휴대폰을 바꾸면 어떻게 되나요?",a:"설정 > 백업에서 JSON 파일을 다운로드하여 클라우드에 저장하세요. 새 기기에서 사이트를 열고 설정 > 불러오기를 선택하세요."},
+      {q:"홈 화면에 추가할 수 있나요?",a:"Safari에서 공유 > 홈 화면에 추가. Chrome에서는 브라우저 메뉴에서 홈 화면에 추가를 선택하세요."},
+    ],
+    names:{FWC:"월드컵 스페셜",MEX:"멕시코",RSA:"남아프리카",KOR:"한국",CZE:"체코",CAN:"캐나다",BIH:"보스니아 헤르체고비나",QAT:"카타르",SUI:"스위스",BRA:"브라질",MAR:"모로코",HAI:"아이티",SCO:"스코틀랜드",USA:"미국",PAR:"파라과이",AUS:"호주",TUR:"터키",GER:"독일",CUW:"퀴라소",CIV:"코트디부아르",ECU:"에콰도르",NED:"네덜란드",JPN:"일본",SWE:"스웨덴",TUN:"튀니지",BEL:"벨기에",EGY:"이집트",IRN:"이란",NZL:"뉴질랜드",ESP:"스페인",CPV:"카보베르데",KSA:"사우디아라비아",URU:"우루과이",FRA:"프랑스",SEN:"세네갈",IRQ:"이라크",NOR:"노르웨이",ARG:"아르헨티나",ALG:"알제리",AUT:"오스트리아",JOR:"요르단",POR:"포르투갈",COD:"콩고 민주공화국",UZB:"우즈베키스탄",COL:"콜롬비아",ENG:"잉글랜드",CRO:"크로아티아",GHA:"가나",PAN:"파나마",CC:"코카콜라",ES:"스타 스티커"}
+  },
+  ar: {
+    tagline:"كأس العالم FIFA 2026",
+    statTotal:"المجموع",statHave:"لديّ",statMissing:"ناقص",statSpare:"مكرر",
+    progress:"الاكتمال",s0:"ناقص",s1:"لديّ",s2:"مكرر",
+    hint:"اضغط للتبديل: ناقص ← لديّ ← مكرر",
+    searchPlaceholder:"ابحث عن فريق…  BRA · السعودية",
+    fAll:"الكل",fMissing:"الناقصة",fSpare:"المكررة",
+    btnTrade:"تبادل",btnShare:"مشاركة",btnBackup:"نسخ احتياطي",btnRestore:"استعادة",
+    resetConfirm:"هل تريد إعادة تعيين المجموعة كاملة؟",noResults:"لا توجد نتائج",
+    shareTitle:"مشاركة المجموعة",shareAll:"الكل",shareMissing:"الناقصة لديّ",shareSpare:"المكررة لديّ",
+    copyLink:"نسخ الرابط",copied:"تم النسخ!",
+    tradeTitle:"تحليل التبادل",tradeSub:"الصق رابط مشاركة الشخص الآخر",
+    tradeBtn:"تحليل",tradeInvalid:"رابط غير صالح.",
+    tradeGive:"يمكنني إعطاء",tradeGet:"يمكنه إعطاء",
+    tradeGiveSub:n=>`مكرراتي، ناقصاته — ${n} ملصق`,
+    tradeGetSub:n=>`مكرراته، ناقصاتي — ${n} ملصق`,
+    tradeNone:"لا تطابق",tradePlaceholder:"https://mystickerfolio.com/#share=…",
+    backupDone:"تم تنزيل النسخة الاحتياطية!",restoreSuccess:"تم تحميل المجموعة!",restoreFail:"تعذّر قراءة الملف.",
+    quickSearch:"بحث سريع",quickSub:"كود الدولة + الرقم",quickHint:"اضغط: ناقص ← لديّ ← مكرر",
+    quickNotFound:"الملصق غير موجود",quickPlaceholder:"BRA, KSA, ESP…",quickNumPlaceholder:"1-20",
+    quickSearchTab:"بحث",quickAddTab:"إضافة سريعة",
+    quickSearchHint:"عرض الحالة فقط — لا شيء يُضاف",
+    quickAddHint:"عند اكتشاف الملصق، اضغط إضافة",
+    quickReset:"إعادة تعيين",quickAddBtn:"إضافة",quickAddSpare:"إضافة مكرر",
+    completeSection:"إكمال الكل",resetSection:"إعادة تعيين القسم",
+    dupTitle:"ملصقاتي المكررة",dupTotal:"ملصق مكرر في المجموع",dupNone:"لا توجد مكررات بعد",
+    navAlbum:"الألبوم",navDup:"المكررة",navSearch:"إجراءات سريعة",navSettings:"الإعدادات",
+    settingsTitle:"الإعدادات",settingsLang:"اللغة",settingsReset:"إعادة تعيين المجموعة",
+    settingsBackup:"نسخ احتياطي",settingsRestore:"استعادة",settingsAbout:"حول التطبيق",
+    aboutDesc:"تطبيق مجاني لتتبع ملصقات كأس العالم FIFA 2026 للمجمّعين.",
+    aboutDev:"المطوّر",settingsFaq:"الأسئلة الشائعة",
+    darkModeOn:"☀️ الوضع الفاتح",darkModeOff:"🌙 الوضع الداكن",
+    faq:[
+      {q:"لماذا الرابط طويل جداً؟",a:"التطبيق لا يحتاج حساباً. مجموعتك كاملة مضمّنة في الرابط — لا يُحفظ أي بيانات شخصية على خوادم."},
+      {q:"كيف أفتح مجموعتي على جهاز آخر؟",a:"اضغط مشاركة وانسخ الرابط. افتحه على أي جهاز. للتعديل: الإعدادات > نسخ احتياطي."},
+      {q:"هل يمكن أن تضيع بياناتي؟",a:"البيانات محفوظة في التخزين المحلي للمتصفح. قد تُفقد عند مسح التاريخ. احرص على النسخ الاحتياطي."},
+      {q:"كيف يعمل التبادل؟",a:"شارك رابطك واحصل على رابط الشخص الآخر. اضغط تبادل والصق الرابط وحلّل. التطبيق يطابق تلقائياً."},
+      {q:"أخطأت في تحديد ملصق، هل يمكنني التراجع؟",a:"اضغط على الملصق مجدداً لتغيير حالته: ناقص ← لديّ ← مكرر. لإعادة تعيين فريق كامل، اضغط زر ⋯."},
+      {q:"هل يعمل التطبيق بدون إنترنت؟",a:"التحميل الأول يتطلب اتصالاً. بعد ذلك معظم الميزات تعمل دون إنترنت."},
+      {q:"ماذا يحدث إذا غيّرت هاتفي؟",a:"الإعدادات > نسخ احتياطي، احفظ الملف في السحابة. في الهاتف الجديد افتح الموقع واذهب إلى الإعدادات > استعادة."},
+      {q:"هل يمكن إضافة التطبيق للشاشة الرئيسية؟",a:"في Safari: مشاركة > إضافة إلى الشاشة الرئيسية. في Chrome: استخدم قائمة المتصفح. يفتح كتطبيق أصلي."},
+    ],
+    names:{FWC:"خاص كأس العالم",MEX:"المكسيك",RSA:"جنوب أفريقيا",KOR:"كوريا الجنوبية",CZE:"التشيك",CAN:"كندا",BIH:"البوسنة والهرسك",QAT:"قطر",SUI:"سويسرا",BRA:"البرازيل",MAR:"المغرب",HAI:"هايتي",SCO:"اسكتلندا",USA:"الولايات المتحدة",PAR:"باراغواي",AUS:"أستراليا",TUR:"تركيا",GER:"ألمانيا",CUW:"كوراساو",CIV:"كوت ديفوار",ECU:"الإكوادور",NED:"هولندا",JPN:"اليابان",SWE:"السويد",TUN:"تونس",BEL:"بلجيكا",EGY:"مصر",IRN:"إيران",NZL:"نيوزيلندا",ESP:"إسبانيا",CPV:"الرأس الأخضر",KSA:"السعودية",URU:"أوروغواي",FRA:"فرنسا",SEN:"السنغال",IRQ:"العراق",NOR:"النرويج",ARG:"الأرجنتين",ALG:"الجزائر",AUT:"النمسا",JOR:"الأردن",POR:"البرتغال",COD:"الكونغو الديمقراطية",UZB:"أوزبكستان",COL:"كولومبيا",ENG:"إنجلترا",CRO:"كرواتيا",GHA:"غانا",PAN:"بنما",CC:"كوكا كولا",ES:"ملصقات النجوم"}
+  },
+});
+
+
 const n20=(p)=>Array.from({length:20},(_,i)=>`${p}${i+1}`);
 const TEAMS={
   FWC:{flag:"🏆",color:"#F59E0B",stickers:["00",...Array.from({length:19},(_,i)=>`FWC${i+1}`)]},
@@ -682,11 +1052,7 @@ function SettingsPage({lang,setLang,col,setCol,t,fileRef,backup,restore,darkMode
       </SettingsSection>
 
       <SettingsSection title={t.settingsLang}>
-        <div style={{display:"flex",background:th.toggleBg,borderRadius:10,padding:3,gap:2,width:"fit-content"}}>
-          {["tr","en"].map(l=>(
-            <button key={l} onClick={()=>setLang(l)} style={{padding:"8px 20px",borderRadius:8,border:"none",cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,letterSpacing:0.5,background:lang===l?th.toggleActive:"transparent",color:lang===l?th.toggleActiveText:th.toggleInactiveText,boxShadow:lang===l?"0 1px 3px rgba(0,0,0,0.15)":"none",transition:"all 0.15s"}}>{l.toUpperCase()}</button>
-          ))}
-        </div>
+        <LangSelector lang={lang} setLang={setLang}/>
       </SettingsSection>
 
       <SettingsSection title={`${t.settingsBackup} / ${t.settingsRestore}`}>
@@ -818,6 +1184,62 @@ function Toast({msg,onDone}){
   return(<div style={{position:"fixed",bottom:90,left:"50%",transform:"translateX(-50%)",background:th.btnPrimary,color:th.btnPrimaryText,padding:"12px 24px",borderRadius:12,fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:14,boxShadow:`0 8px 32px ${th.shadow}`,zIndex:600,animation:"slideUp 0.25s ease",whiteSpace:"nowrap"}}>✓ {msg}</div>);
 }
 
+// ─── LANG SELECTOR ───────────────────────────────────────────────────────────
+function LangSelector({lang,setLang}){
+  const th=useTheme();
+  const [open,setOpen]=useState(false);
+  const ref=useRef();
+  const current=LANG_OPTIONS.find(l=>l.code===lang)||LANG_OPTIONS[0];
+  const isRtl=lang==="ar";
+
+  useEffect(()=>{
+    const fn=e=>{if(ref.current&&!ref.current.contains(e.target))setOpen(false);};
+    document.addEventListener("mousedown",fn);return()=>document.removeEventListener("mousedown",fn);
+  },[]);
+
+  return(
+    <div ref={ref} style={{position:"relative",minWidth:0}}>
+      <button onClick={()=>setOpen(o=>!o)} style={{
+        display:"flex",alignItems:"center",gap:6,padding:"6px 10px",
+        borderRadius:10,border:`1.5px solid ${th.borderMid}`,background:th.card,
+        cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:12,
+        color:th.text,transition:"all 0.15s",whiteSpace:"nowrap",
+      }}>
+        <span style={{maxWidth:120,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{current.label}</span>
+        <span style={{fontSize:10,color:th.textMuted,transition:"transform 0.2s",transform:open?"rotate(180deg)":"rotate(0deg)"}}>▼</span>
+      </button>
+      {open&&(
+        <div style={{
+          position:"absolute",top:"calc(100% + 6px)",right:0,
+          background:th.card,border:`1.5px solid ${th.borderMid}`,borderRadius:12,
+          boxShadow:`0 8px 32px ${th.shadow}`,zIndex:200,
+          minWidth:200,maxHeight:320,overflowY:"auto",
+          fontFamily:"'Outfit',sans-serif",
+        }}>
+          {LANG_OPTIONS.map(opt=>{
+            const isActive=opt.code===lang;
+            const optRtl=opt.code==="ar";
+            return(
+              <button key={opt.code} onClick={()=>{setLang(opt.code);setOpen(false);}} style={{
+                width:"100%",padding:"10px 14px",border:"none",background:isActive?th.tabBg:"transparent",
+                cursor:"pointer",textAlign:optRtl?"right":"left",display:"block",
+                fontFamily:opt.code==="ja"||opt.code==="ko"?"system-ui,'Outfit',sans-serif":"'Outfit',sans-serif",
+                fontSize:13,fontWeight:isActive?700:500,
+                color:isActive?th.text:th.textSub,
+                direction:optRtl?"rtl":"ltr",
+                transition:"background 0.1s",
+              }}
+              onMouseEnter={e=>e.currentTarget.style.background=th.tabBg}
+              onMouseLeave={e=>e.currentTarget.style.background=isActive?th.tabBg:"transparent"}
+              >{opt.label}</button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── BOTTOM NAV ──────────────────────────────────────────────────────────────
 function BottomNav({tab,setTab,t,sparesCount}){
   const th=useTheme();
@@ -882,7 +1304,7 @@ export default function App(){
         input::placeholder{color:${th.textMuted}}
         input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;}
       `}</style>
-      <div style={{minHeight:"100vh",background:th.bg,fontFamily:"'Outfit',sans-serif",paddingBottom:72,transition:"background 0.2s"}}>
+      <div style={{minHeight:"100vh",background:th.bg,fontFamily:lang==="ja"||lang==="ko"?"system-ui,'Outfit',sans-serif":lang==="ar"?"'Segoe UI',system-ui,'Outfit',sans-serif":"'Outfit',sans-serif",paddingBottom:72,transition:"background 0.2s",direction:lang==="ar"?"rtl":"ltr"}}>
         <header style={{background:th.card,borderBottom:`1.5px solid ${th.border}`,position:"sticky",top:0,zIndex:100,boxShadow:`0 1px 8px ${th.shadow}`}}>
           <div style={{height:3,background:"linear-gradient(90deg,#E63946,#F77F00,#FCBF49,#2DC653,#4361EE)"}}/>
           <div style={{maxWidth:1240,margin:"0 auto",padding:"10px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
@@ -895,11 +1317,7 @@ export default function App(){
             </div>
             <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
               <button onClick={()=>setDarkMode(d=>!d)} style={{width:36,height:36,borderRadius:10,border:`1.5px solid ${th.borderMid}`,background:th.card,cursor:"pointer",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center",transition:"all 0.2s",flexShrink:0}} title={darkMode?"Light mode":"Dark mode"}>{darkMode?"☀️":"🌙"}</button>
-              <div style={{display:"flex",background:th.toggleBg,borderRadius:10,padding:3,gap:2}}>
-                {["tr","en"].map(l=>(
-                  <button key={l} onClick={()=>setLang(l)} style={{padding:"5px 12px",borderRadius:8,border:"none",cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:12,letterSpacing:0.5,background:lang===l?th.toggleActive:"transparent",color:lang===l?th.toggleActiveText:th.toggleInactiveText,boxShadow:lang===l?"0 1px 3px rgba(0,0,0,0.15)":"none",transition:"all 0.15s"}}>{l.toUpperCase()}</button>
-                ))}
-              </div>
+              <LangSelector lang={lang} setLang={setLang}/>
               {!readonly&&<>
                 <input type="file" accept=".json" ref={fileRef} onChange={restore} style={{display:"none"}}/>
                 <GhostBtn onClick={()=>setModal("trade")}>🔄 {t.btnTrade}</GhostBtn>
