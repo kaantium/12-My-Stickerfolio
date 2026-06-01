@@ -381,9 +381,37 @@ const TWO_LETTER_TEAMS=new Set(["ES","CC"]);
 
 // Shared OTP input component used by both modes
 function OTPInput({boxes,setBoxes,refs,isTwoLetter}){
-  const handleKey=(idx,e)=>{
+
+  const processInput=(idx,val)=>{
     const isCountry=idx<3;
     const isNum=idx>=3;
+    // take last character typed
+    const raw=val.slice(-1);
+    if(!raw)return;
+
+    if(isCountry&&/^[a-zA-Z]$/.test(raw)){
+      const ch=raw.toUpperCase();
+      const nb=[...boxes];nb[idx]=ch;setBoxes(nb);
+      const newCountry=(nb[0]+nb[1]).toUpperCase();
+      if(idx===1&&TWO_LETTER_TEAMS.has(newCountry)){
+        nb[2]="";setBoxes([...nb]);
+        setTimeout(()=>refs[3].current?.focus(),30);
+        return;
+      }
+      if(idx<2)setTimeout(()=>refs[idx+1].current?.focus(),30);
+      else setTimeout(()=>refs[3].current?.focus(),30);
+      return;
+    }
+    if(isNum&&/^[0-9]$/.test(raw)){
+      const nb=[...boxes];nb[idx]=raw;setBoxes(nb);
+      if(idx===3)setTimeout(()=>refs[4].current?.focus(),30);
+      return;
+    }
+    // invalid char — restore
+    const nb=[...boxes];nb[idx]=boxes[idx];setBoxes([...nb]);
+  };
+
+  const handleKey=(idx,e)=>{
     if(e.key==="Backspace"){
       e.preventDefault();
       if(boxes[idx]!==""){
@@ -393,38 +421,19 @@ function OTPInput({boxes,setBoxes,refs,isTwoLetter}){
         const nb=[...boxes];nb[prevIdx]="";setBoxes(nb);
         refs[prevIdx].current?.focus();
       }
-      return;
-    }
-    if(isCountry&&/^[a-zA-Z]$/.test(e.key)){
-      e.preventDefault();
-      const ch=e.key.toUpperCase();
-      const nb=[...boxes];nb[idx]=ch;setBoxes(nb);
-      const newCountry=(nb[0]+nb[1]).toUpperCase();
-      if(idx===1&&TWO_LETTER_TEAMS.has(newCountry)){
-        nb[2]="";setBoxes([...nb]);
-        setTimeout(()=>refs[3].current?.focus(),10);
-        return;
-      }
-      if(idx<2)refs[idx+1].current?.focus();
-      else refs[3].current?.focus();
-      return;
-    }
-    if(isNum&&/^[0-9]$/.test(e.key)){
-      e.preventDefault();
-      const nb=[...boxes];nb[idx]=e.key;setBoxes(nb);
-      if(idx===3)refs[4].current?.focus();
-      return;
     }
   };
 
   const boxStyle=(i,skip=false)=>({
-    width:skip?0:52,height:64,padding:skip?"0":"0 4px",
+    width:skip?0:56,height:68,padding:skip?"0":"0 4px",
     overflow:"hidden",opacity:skip?0:1,
     border:skip?"none":`2px solid ${boxes[i]?"#6366F1":"#E2E8F0"}`,
     borderRadius:12,fontFamily:"'DM Mono',monospace",fontWeight:800,fontSize:24,
     textAlign:"center",color:"#0F172A",
     background:boxes[i]?"#EEF2FF":"#F8FAFC",
-    outline:"none",cursor:"text",transition:"all 0.15s",caretColor:"transparent",
+    outline:"none",cursor:"text",transition:"all 0.15s",
+    caretColor:"transparent",
+    WebkitAppearance:"none",
   });
 
   return(
@@ -433,12 +442,18 @@ function OTPInput({boxes,setBoxes,refs,isTwoLetter}){
         {[0,1,2].map(i=>{
           const skip=isTwoLetter&&i===2;
           return(
-            <input key={i} ref={refs[i]} value={boxes[i]} readOnly
+            <input
+              key={i} ref={refs[i]}
+              value={boxes[i]}
+              type={i<3?"text":"number"}
+              inputMode={i<3?"text":"numeric"}
+              autoComplete="off" autoCorrect="off" autoCapitalize="characters" spellCheck={false}
+              maxLength={1}
+              onChange={e=>!skip&&processInput(i,e.target.value)}
               onKeyDown={e=>!skip&&handleKey(i,e)}
-              onClick={()=>!skip&&refs[i].current?.focus()}
-              style={boxStyle(i,skip)}
-              onFocus={e=>{e.target.style.borderColor="#6366F1";e.target.style.background="#EEF2FF";}}
+              onFocus={e=>{if(!skip){e.target.select();e.target.style.borderColor="#6366F1";e.target.style.background="#EEF2FF";}}}
               onBlur={e=>{e.target.style.borderColor=boxes[i]?"#6366F1":"#E2E8F0";e.target.style.background=boxes[i]?"#EEF2FF":"#F8FAFC";}}
+              style={boxStyle(i,skip)}
             />
           );
         })}
@@ -446,11 +461,18 @@ function OTPInput({boxes,setBoxes,refs,isTwoLetter}){
       <div style={{fontFamily:"'DM Mono',monospace",fontWeight:700,fontSize:20,color:"#CBD5E1",margin:"0 2px"}}>·</div>
       <div style={{display:"flex",gap:6}}>
         {[3,4].map(i=>(
-          <input key={i} ref={refs[i]} value={boxes[i]} readOnly
+          <input
+            key={i} ref={refs[i]}
+            value={boxes[i]}
+            type="number"
+            inputMode="numeric"
+            autoComplete="off" autoCorrect="off" spellCheck={false}
+            maxLength={1}
+            onChange={e=>processInput(i,e.target.value)}
             onKeyDown={e=>handleKey(i,e)}
-            style={boxStyle(i)}
-            onFocus={e=>{e.target.style.borderColor="#6366F1";e.target.style.background="#EEF2FF";}}
+            onFocus={e=>{e.target.select();e.target.style.borderColor="#6366F1";e.target.style.background="#EEF2FF";}}
             onBlur={e=>{e.target.style.borderColor=boxes[i]?"#6366F1":"#E2E8F0";e.target.style.background=boxes[i]?"#EEF2FF":"#F8FAFC";}}
+            style={boxStyle(i)}
           />
         ))}
       </div>
