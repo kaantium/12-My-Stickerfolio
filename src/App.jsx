@@ -1317,7 +1317,6 @@ export default function App(){
             </div>
             <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
               <button onClick={()=>setDarkMode(d=>!d)} style={{width:36,height:36,borderRadius:10,border:`1.5px solid ${th.borderMid}`,background:th.card,cursor:"pointer",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center",transition:"all 0.2s",flexShrink:0}} title={darkMode?"Light mode":"Dark mode"}>{darkMode?"☀️":"🌙"}</button>
-              <LangSelector lang={lang} setLang={setLang}/>
               {!readonly&&<>
                 <input type="file" accept=".json" ref={fileRef} onChange={restore} style={{display:"none"}}/>
                 <GhostBtn onClick={()=>setModal("trade")}>🔄 {t.btnTrade}</GhostBtn>
