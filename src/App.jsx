@@ -946,209 +946,204 @@ function ShareModal({col,t,onClose}){
       const spareTeams=Object.entries(spare).filter(([,a])=>a.length>0);
       const stats=getStats(col);
 
-      // ── DIMENSIONS ──────────────────────────────────────────
-      const W=2160, H=1350;
-      const PAD=60, HEADER_H=160, FOOTER_H=90;
-      const MID=W/2, CONTENT_Y=HEADER_H+PAD, CONTENT_H=H-HEADER_H-FOOTER_H-PAD*2;
-      const COL_W=MID-PAD-24;
+      // ── DIMENSIONS (logical) ─────────────────────────────────
+      const W=2160, H=1350, DPR=2;
+      const PAD=60, HEADER_H=170, FOOTER_H=90;
+      const MID=W/2;
+      const CONTENT_Y=HEADER_H+PAD;
+      const COL_W=MID-PAD-30;
 
       const canvas=document.createElement("canvas");
-      canvas.width=W; canvas.height=H;
+      canvas.width=W*DPR;
+      canvas.height=H*DPR;
       const ctx=canvas.getContext("2d");
+      ctx.scale(DPR,DPR);
 
       // ── BACKGROUND ──────────────────────────────────────────
-      // Dark gradient background
       const bgGrad=ctx.createLinearGradient(0,0,0,H);
       bgGrad.addColorStop(0,"#0F172A");
-      bgGrad.addColorStop(1,"#1E293B");
+      bgGrad.addColorStop(1,"#1a2540");
       ctx.fillStyle=bgGrad;
       ctx.fillRect(0,0,W,H);
 
-      // Subtle grid pattern
-      ctx.strokeStyle="rgba(255,255,255,0.02)";
-      ctx.lineWidth=1;
-      for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-      for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+      // Subtle dot pattern
+      ctx.fillStyle="rgba(255,255,255,0.015)";
+      for(let x=0;x<W;x+=32)for(let y=0;y<H;y+=32){ctx.beginPath();ctx.arc(x,y,1,0,Math.PI*2);ctx.fill();}
 
       // Top rainbow bar
       const rainGrad=ctx.createLinearGradient(0,0,W,0);
       rainGrad.addColorStop(0,"#E63946");rainGrad.addColorStop(0.25,"#F77F00");
       rainGrad.addColorStop(0.5,"#FCBF49");rainGrad.addColorStop(0.75,"#2DC653");
       rainGrad.addColorStop(1,"#4361EE");
-      ctx.fillStyle=rainGrad;ctx.fillRect(0,0,W,8);
+      ctx.fillStyle=rainGrad;ctx.fillRect(0,0,W,10);
 
       // ── HEADER ──────────────────────────────────────────────
       // Logo
       await new Promise(res=>{
         const img=new Image();
-        img.onload=()=>{ctx.drawImage(img,PAD,20,100,100);res();};
+        img.onload=()=>{ctx.drawImage(img,PAD,18,110,110);res();};
         img.onerror=res;img.src="/logo.png";
       });
 
-      // Title
       ctx.fillStyle="#F1F5F9";
-      ctx.font="bold 52px Outfit,sans-serif";
-      ctx.fillText("MyStickerFolio",PAD+120,62);
+      ctx.font="bold 56px Outfit,sans-serif";
+      ctx.fillText("MyStickerFolio",PAD+130,68);
       ctx.fillStyle="#94A3B8";
-      ctx.font="24px Outfit,sans-serif";
-      ctx.fillText("FIFA World Cup 2026 · Panini Sticker Collection",PAD+120,96);
-
+      ctx.font="26px Outfit,sans-serif";
+      ctx.fillText("FIFA World Cup 2026 · Panini Sticker Collection",PAD+130,104);
       if(userName.trim()){
         ctx.fillStyle="#818CF8";
-        ctx.font="bold 20px Outfit,sans-serif";
-        ctx.fillText(`Koleksiyon sahibi: ${userName.trim()}`,PAD+120,126);
+        ctx.font="bold 22px Outfit,sans-serif";
+        ctx.fillText(`Koleksiyon sahibi: ${userName.trim()}`,PAD+130,138);
       }
 
-      // Stats pills — right side of header
+      // Stats pills — fixed positions right side
       const statItems=[
         {label:"Toplam",val:stats.total,color:"#818CF8",bg:"#1e1b4b"},
         {label:"Elimde",val:stats.have,color:"#4ade80",bg:"#052e16"},
         {label:"Eksik",val:stats.missing,color:"#f87171",bg:"#2d0a0a"},
         {label:"Fazla",val:stats.spareCount,color:"#fbbf24",bg:"#422006"},
-        {label:"Tamamlanma",val:`%${Math.round(stats.have/stats.total*100)}`,color:"#22d3ee",bg:"#082f49"},
+        {label:"Tamam",val:`%${Math.round(stats.have/stats.total*100)}`,color:"#22d3ee",bg:"#082f49"},
       ];
-      let sx=W-PAD;
-      [...statItems].reverse().forEach(({label,val,color,bg})=>{
-        const valTxt=String(val);
-        ctx.font="bold 28px DM Mono,monospace";
-        const valW=ctx.measureText(valTxt).width;
-        ctx.font="14px Outfit,sans-serif";
-        const lblW=ctx.measureText(label).width;
-        const pillW=Math.max(valW,lblW)+32;
-        sx-=pillW+12;
+      const PILL_W=150, PILL_H=90, PILL_GAP=14;
+      const totalPillsW=statItems.length*(PILL_W+PILL_GAP)-PILL_GAP;
+      let px=W-PAD-totalPillsW;
+      statItems.forEach(({label,val,color,bg})=>{
         ctx.fillStyle=bg;
-        rRect(ctx,sx,24,pillW,90,14);ctx.fill();
-        ctx.strokeStyle=color+"44";ctx.lineWidth=1.5;
-        rRect(ctx,sx,24,pillW,90,14);ctx.stroke();
+        rRect(ctx,px,20,PILL_W,PILL_H,14);ctx.fill();
+        ctx.strokeStyle=color+"55";ctx.lineWidth=2;
+        rRect(ctx,px,20,PILL_W,PILL_H,14);ctx.stroke();
+        // Value
+        const valStr=String(val);
         ctx.fillStyle=color;
-        ctx.font="bold 28px DM Mono,monospace";
-        const vw=ctx.measureText(valTxt).width;
-        ctx.fillText(valTxt,sx+(pillW-vw)/2,64);
-        ctx.fillStyle=color+"99";
-        ctx.font="13px Outfit,sans-serif";
+        ctx.font="bold 32px DM Mono,monospace";
+        const vw=ctx.measureText(valStr).width;
+        ctx.fillText(valStr,px+(PILL_W-vw)/2,62);
+        // Label
+        ctx.fillStyle=color+"bb";
+        ctx.font="16px Outfit,sans-serif";
         const lw=ctx.measureText(label).width;
-        ctx.fillText(label,sx+(pillW-lw)/2,88);
+        ctx.fillText(label,px+(PILL_W-lw)/2,88);
+        px+=PILL_W+PILL_GAP;
       });
 
       // Header bottom line
-      ctx.strokeStyle="#334155";ctx.lineWidth=1.5;
-      ctx.beginPath();ctx.moveTo(PAD,HEADER_H-8);ctx.lineTo(W-PAD,HEADER_H-8);ctx.stroke();
+      ctx.strokeStyle="#334155";ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(PAD,HEADER_H-6);ctx.lineTo(W-PAD,HEADER_H-6);ctx.stroke();
 
-      // ── COLUMN HEADERS ───────────────────────────────────────
-      // Missing
+      // ── COLUMN HEADERS ────────────────────────────────────────
+      // Left: EKSİKLERİM
       ctx.fillStyle="#f87171";
-      ctx.font="bold 32px Outfit,sans-serif";
-      ctx.fillText(`EKSİKLERİM`,PAD,CONTENT_Y-12);
-      ctx.fillStyle="#64748B";
+      ctx.font="bold 34px Outfit,sans-serif";
+      ctx.fillText("EKSİKLERİM",PAD,CONTENT_Y-14);
+      ctx.fillStyle="#94A3B8";
       ctx.font="20px Outfit,sans-serif";
-      ctx.fillText(`${stats.missing} sticker · ${missingTeams.length} takım`,PAD+ctx.measureText("EKSİKLERİM").width+20,CONTENT_Y-12);
+      ctx.fillText(`${stats.missing} sticker · ${missingTeams.length} takım`,PAD+ctx.measureText("EKSİKLERİM  ").width,CONTENT_Y-14);
 
-      // Spare
+      // Right: FAZLALARIM
       ctx.fillStyle="#fbbf24";
-      ctx.font="bold 32px Outfit,sans-serif";
-      ctx.fillText(`FAZLALARIM`,MID+24,CONTENT_Y-12);
-      ctx.fillStyle="#64748B";
+      ctx.font="bold 34px Outfit,sans-serif";
+      ctx.fillText("FAZLALARIM",MID+30,CONTENT_Y-14);
+      ctx.fillStyle="#94A3B8";
       ctx.font="20px Outfit,sans-serif";
-      ctx.fillText(`${stats.spareCount} sticker · ${spareTeams.length} takım`,MID+24+ctx.measureText("FAZLALARIM").width+20,CONTENT_Y-12);
+      ctx.fillText(`${stats.spareCount} sticker · ${spareTeams.length} takım`,MID+30+ctx.measureText("FAZLALARIM  ").width,CONTENT_Y-14);
 
       // Center divider
       ctx.strokeStyle="#334155";ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(MID,CONTENT_Y-50);ctx.lineTo(MID,H-FOOTER_H);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(MID,HEADER_H);ctx.lineTo(MID,H-FOOTER_H);ctx.stroke();
 
-      // ── DRAW TEAMS ───────────────────────────────────────────
-      const TEAM_H=36, CHIP_H=28, CHIP_W_BASE=48, CHIP_GAP=6, ROW_GAP=8;
-      const CHIPS_PER_ROW=Math.floor((COL_W-8)/(CHIP_W_BASE+CHIP_GAP));
+      // ── DRAW TEAMS ────────────────────────────────────────────
+      const TEAM_H=38, CH=30, CW=50, CGAP=6, BGAP=10;
+      const SUBCOL_W=(COL_W-14)/2;
+      const CPR=Math.floor((SUBCOL_W-2)/(CW+CGAP));
 
-      const drawTeams=(teams,startX,startY,accent,chipBg,borderC)=>{
-        // Two sub-columns within each half
-        const subW=(COL_W-16)/2;
-        let col0Y=startY, col1Y=startY;
-        teams.forEach((entry,idx)=>{
+      const drawTeams=(teams,startX,startY,accent,chipBg)=>{
+        let c0y=startY, c1y=startY;
+        const maxY=H-FOOTER_H-10;
+        teams.forEach((entry)=>{
           const [tKey,arr]=entry;
           const tData=TEAMS[tKey];
-          const rows=Math.ceil(arr.length/Math.floor((subW)/(CHIP_W_BASE+CHIP_GAP)));
-          const blockH=TEAM_H+rows*(CHIP_H+CHIP_GAP)+ROW_GAP;
-          // Alternate sub-columns
+          const chipRows=Math.ceil(arr.length/CPR);
+          const blockH=TEAM_H+(chipRows*(CH+CGAP))+BGAP;
           let bx,by;
-          if(col0Y<=col1Y){bx=startX;by=col0Y;col0Y+=blockH;}
-          else{bx=startX+subW+16;by=col1Y;col1Y+=blockH;}
-          // Stay within content area
-          const maxY=H-FOOTER_H-8;
+          if(c0y<=c1y){bx=startX;by=c0y;c0y+=blockH;}
+          else{bx=startX+SUBCOL_W+14;by=c1y;c1y+=blockH;}
           if(by+blockH>maxY)return;
 
-          // Team label row
-          ctx.fillStyle="#1E293B";
-          rRect(ctx,bx,by,subW,TEAM_H,8);ctx.fill();
-          ctx.strokeStyle=borderC+"44";ctx.lineWidth=1;
-          rRect(ctx,bx,by,subW,TEAM_H,8);ctx.stroke();
+          // Team header bg
+          ctx.fillStyle="rgba(30,41,59,0.9)";
+          rRect(ctx,bx,by,SUBCOL_W,TEAM_H,8);ctx.fill();
+          ctx.strokeStyle=accent+"33";ctx.lineWidth=1.5;
+          rRect(ctx,bx,by,SUBCOL_W,TEAM_H,8);ctx.stroke();
 
           // Flag
-          ctx.font="18px serif";
-          ctx.fillText(tData.flag||"",bx+8,by+24);
+          ctx.font="20px serif";
+          ctx.fillText(tData.flag||"",bx+8,by+26);
 
           // Team code
           ctx.fillStyle=accent;
-          ctx.font="bold 16px Outfit,sans-serif";
-          ctx.fillText(tKey,bx+34,by+24);
+          ctx.font="bold 18px Outfit,sans-serif";
+          ctx.fillText(tKey,bx+36,by+26);
 
           // Count badge
           const badge=String(arr.length);
-          ctx.font="bold 13px DM Mono,monospace";
-          const bw=ctx.measureText(badge).width+14;
+          ctx.font="bold 15px DM Mono,monospace";
+          const bw=ctx.measureText(badge).width+16;
           ctx.fillStyle=chipBg;
-          rRect(ctx,bx+subW-bw-4,by+6,bw,TEAM_H-12,6);ctx.fill();
+          rRect(ctx,bx+SUBCOL_W-bw-4,by+6,bw,TEAM_H-12,6);ctx.fill();
+          ctx.strokeStyle=accent+"66";ctx.lineWidth=1;
+          rRect(ctx,bx+SUBCOL_W-bw-4,by+6,bw,TEAM_H-12,6);ctx.stroke();
           ctx.fillStyle=accent;
-          ctx.font="bold 13px DM Mono,monospace";
-          ctx.fillText(badge,bx+subW-bw/2-ctx.measureText(badge).width/2-4,by+22);
+          ctx.font="bold 15px DM Mono,monospace";
+          const btw=ctx.measureText(badge).width;
+          ctx.fillText(badge,bx+SUBCOL_W-bw/2-btw/2-4,by+24);
 
           // Chips
-          const cpr=Math.floor(subW/(CHIP_W_BASE+CHIP_GAP));
-          let cx=bx,cy=by+TEAM_H+2;
+          let cx=bx+2, cy=by+TEAM_H+3;
           arr.forEach((s,i)=>{
             const label=s.replace(tKey,"");
             ctx.fillStyle=chipBg;
-            rRect(ctx,cx,cy,CHIP_W_BASE,CHIP_H,6);ctx.fill();
-            ctx.strokeStyle=accent+"88";ctx.lineWidth=1;
-            rRect(ctx,cx,cy,CHIP_W_BASE,CHIP_H,6);ctx.stroke();
+            rRect(ctx,cx,cy,CW,CH,6);ctx.fill();
+            ctx.strokeStyle=accent+"99";ctx.lineWidth=1.5;
+            rRect(ctx,cx,cy,CW,CH,6);ctx.stroke();
             ctx.fillStyle=accent;
-            ctx.font="bold 12px DM Mono,monospace";
+            ctx.font="bold 14px DM Mono,monospace";
             const tw=ctx.measureText(label).width;
-            ctx.fillText(label,cx+(CHIP_W_BASE-tw)/2,cy+19);
-            cx+=CHIP_W_BASE+CHIP_GAP;
-            if((i+1)%cpr===0){cx=bx;cy+=CHIP_H+CHIP_GAP;}
+            ctx.fillText(label,cx+(CW-tw)/2,cy+21);
+            cx+=CW+CGAP;
+            if((i+1)%CPR===0){cx=bx+2;cy+=CH+CGAP;}
           });
         });
       };
 
-      drawTeams(missingTeams,PAD,CONTENT_Y,"#f87171","#2d0a0a","#ef4444");
-      drawTeams(spareTeams,MID+24,CONTENT_Y,"#fbbf24","#422006","#f59e0b");
+      drawTeams(missingTeams,PAD,CONTENT_Y,"#f87171","#2d0a0a");
+      drawTeams(spareTeams,MID+30,CONTENT_Y,"#fbbf24","#422006");
 
-      // ── FOOTER ───────────────────────────────────────────────
+      // ── FOOTER ────────────────────────────────────────────────
       const FY=H-FOOTER_H;
-      ctx.fillStyle="rgba(15,23,42,0.9)";
+      ctx.fillStyle="rgba(10,16,30,0.95)";
       ctx.fillRect(0,FY,W,FOOTER_H);
       ctx.strokeStyle="#334155";ctx.lineWidth=1.5;
       ctx.beginPath();ctx.moveTo(0,FY);ctx.lineTo(W,FY);ctx.stroke();
 
       await new Promise(res=>{
         const img=new Image();
-        img.onload=()=>{ctx.drawImage(img,PAD,FY+10,60,60);res();};
+        img.onload=()=>{ctx.drawImage(img,PAD,FY+10,64,64);res();};
         img.onerror=res;img.src="/logo.png";
       });
-
       ctx.fillStyle="#CBD5E1";
-      ctx.font="bold 22px Outfit,sans-serif";
-      ctx.fillText("mystickerfolio.com",PAD+76,FY+36);
-      ctx.fillStyle="#475569";
-      ctx.font="16px Outfit,sans-serif";
-      ctx.fillText("Ücretsiz Panini FIFA WC 2026 Sticker Takip Uygulaması",PAD+76,FY+60);
+      ctx.font="bold 24px Outfit,sans-serif";
+      ctx.fillText("mystickerfolio.com",PAD+82,FY+38);
+      ctx.fillStyle="#64748B";
+      ctx.font="17px Outfit,sans-serif";
+      ctx.fillText("Ücretsiz Panini FIFA WC 2026 Sticker Takip Uygulaması",PAD+82,FY+62);
 
       const dateStr=new Date().toLocaleDateString("tr-TR",{day:"2-digit",month:"long",year:"numeric"});
-      ctx.fillStyle="#475569";ctx.font="16px Outfit,sans-serif";
+      ctx.fillStyle="#64748B";ctx.font="17px Outfit,sans-serif";
       const dw=ctx.measureText(dateStr).width;
-      ctx.fillText(dateStr,W-PAD-dw,FY+45);
+      ctx.fillText(dateStr,W-PAD-dw,FY+48);
 
-      // ── EXPORT ───────────────────────────────────────────────
+      // ── EXPORT ────────────────────────────────────────────────
       const blob=await new Promise(res=>canvas.toBlob(res,"image/png",1));
       const file=new File([blob],"mystickerfolio.png",{type:"image/png"});
       if(navigator.canShare&&navigator.canShare({files:[file]})){
