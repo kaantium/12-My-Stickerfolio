@@ -934,7 +934,6 @@ function ShareModal({col,t,onClose}){
   const generateImage=async()=>{
     setGenerating(true);
     try{
-      // Build missing and spare lists grouped by team
       const missing={}, spare={};
       Object.entries(TEAMS).forEach(([tKey,data])=>{
         data.stickers.forEach(s=>{
@@ -943,188 +942,218 @@ function ShareModal({col,t,onClose}){
           if(v>=2){if(!spare[tKey])spare[tKey]=[];spare[tKey].push(s);}
         });
       });
-
-      const missingTeams=Object.entries(missing).filter(([,arr])=>arr.length>0);
-      const spareTeams=Object.entries(spare).filter(([,arr])=>arr.length>0);
+      const missingTeams=Object.entries(missing).filter(([,a])=>a.length>0);
+      const spareTeams=Object.entries(spare).filter(([,a])=>a.length>0);
       const stats=getStats(col);
 
-      // Canvas setup
-      const W=1080, PADDING=40, COL_GAP=24;
-      const CHIP_W=52, CHIP_H=22, CHIP_GAP=4;
-      const TEAM_ROW_H=28;
-      const CHIPS_PER_ROW=Math.floor((W/2-PADDING*1.5-COL_GAP/2-8)/( CHIP_W+CHIP_GAP));
-
-      // Calculate total height needed
-      const calcColHeight=(teams)=>{
-        let h=0;
-        teams.forEach(([,arr])=>{
-          const rows=Math.ceil(arr.length/CHIPS_PER_ROW);
-          h+=TEAM_ROW_H+rows*(CHIP_H+CHIP_GAP)+8;
-        });
-        return h;
-      };
-
-      const missingH=calcColHeight(missingTeams);
-      const spareH=calcColHeight(spareTeams);
-      const contentH=Math.max(missingH,spareH);
-      const HEADER_H=140, FOOTER_H=80;
-      const H=HEADER_H+contentH+FOOTER_H+PADDING*2;
+      // ── DIMENSIONS ──────────────────────────────────────────
+      const W=2160, H=1350;
+      const PAD=60, HEADER_H=160, FOOTER_H=90;
+      const MID=W/2, CONTENT_Y=HEADER_H+PAD, CONTENT_H=H-HEADER_H-FOOTER_H-PAD*2;
+      const COL_W=MID-PAD-24;
 
       const canvas=document.createElement("canvas");
-      const SCALE=2;
-      canvas.width=W*SCALE;
-      canvas.height=H*SCALE;
+      canvas.width=W; canvas.height=H;
       const ctx=canvas.getContext("2d");
-      ctx.scale(SCALE,SCALE);
 
-      // Background
-      ctx.fillStyle="#0F172A";
+      // ── BACKGROUND ──────────────────────────────────────────
+      // Dark gradient background
+      const bgGrad=ctx.createLinearGradient(0,0,0,H);
+      bgGrad.addColorStop(0,"#0F172A");
+      bgGrad.addColorStop(1,"#1E293B");
+      ctx.fillStyle=bgGrad;
       ctx.fillRect(0,0,W,H);
 
-      // Gradient top bar
-      const grad=ctx.createLinearGradient(0,0,W,0);
-      grad.addColorStop(0,"#E63946");grad.addColorStop(0.25,"#F77F00");
-      grad.addColorStop(0.5,"#FCBF49");grad.addColorStop(0.75,"#2DC653");grad.addColorStop(1,"#4361EE");
-      ctx.fillStyle=grad;ctx.fillRect(0,0,W,5);
+      // Subtle grid pattern
+      ctx.strokeStyle="rgba(255,255,255,0.02)";
+      ctx.lineWidth=1;
+      for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+      for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
 
+      // Top rainbow bar
+      const rainGrad=ctx.createLinearGradient(0,0,W,0);
+      rainGrad.addColorStop(0,"#E63946");rainGrad.addColorStop(0.25,"#F77F00");
+      rainGrad.addColorStop(0.5,"#FCBF49");rainGrad.addColorStop(0.75,"#2DC653");
+      rainGrad.addColorStop(1,"#4361EE");
+      ctx.fillStyle=rainGrad;ctx.fillRect(0,0,W,8);
+
+      // ── HEADER ──────────────────────────────────────────────
       // Logo
-      await new Promise((res)=>{
+      await new Promise(res=>{
         const img=new Image();
-        img.onload=()=>{ctx.drawImage(img,PADDING,16,72,72);res();};
-        img.onerror=res;
-        img.src="/logo.png";
+        img.onload=()=>{ctx.drawImage(img,PAD,20,100,100);res();};
+        img.onerror=res;img.src="/logo.png";
       });
 
-      // Header text
+      // Title
       ctx.fillStyle="#F1F5F9";
-      ctx.font="bold 28px Outfit,sans-serif";
-      ctx.fillText("MyStickerFolio",PADDING+84,44);
+      ctx.font="bold 52px Outfit,sans-serif";
+      ctx.fillText("MyStickerFolio",PAD+120,62);
       ctx.fillStyle="#94A3B8";
-      ctx.font="14px Outfit,sans-serif";
-      ctx.fillText("FIFA World Cup 2026 · Panini Sticker Collection",PADDING+84,66);
+      ctx.font="24px Outfit,sans-serif";
+      ctx.fillText("FIFA World Cup 2026 · Panini Sticker Collection",PAD+120,96);
 
       if(userName.trim()){
-        ctx.fillStyle="#6366F1";
-        ctx.font="bold 13px Outfit,sans-serif";
-        ctx.fillText(`Koleksiyon sahibi: ${userName.trim()}`,PADDING+84,88);
+        ctx.fillStyle="#818CF8";
+        ctx.font="bold 20px Outfit,sans-serif";
+        ctx.fillText(`Koleksiyon sahibi: ${userName.trim()}`,PAD+120,126);
       }
 
-      // Stats bar
-      const statY=100;
+      // Stats pills — right side of header
       const statItems=[
-        {label:"Toplam",val:stats.total,color:"#6366F1"},
-        {label:"Elimde",val:stats.have,color:"#22C55E"},
-        {label:"Eksik",val:stats.missing,color:"#EF4444"},
-        {label:"Fazla",val:stats.spareCount,color:"#F59E0B"},
-        {label:"Tamamlanma",val:`%${Math.round(stats.have/stats.total*100)}`,color:"#06B6D4"},
+        {label:"Toplam",val:stats.total,color:"#818CF8",bg:"#1e1b4b"},
+        {label:"Elimde",val:stats.have,color:"#4ade80",bg:"#052e16"},
+        {label:"Eksik",val:stats.missing,color:"#f87171",bg:"#2d0a0a"},
+        {label:"Fazla",val:stats.spareCount,color:"#fbbf24",bg:"#422006"},
+        {label:"Tamamlanma",val:`%${Math.round(stats.have/stats.total*100)}`,color:"#22d3ee",bg:"#082f49"},
       ];
-      let sx=PADDING+84;
-      statItems.forEach(({label,val,color})=>{
-        ctx.fillStyle="#1E293B";
-        roundRect(ctx,sx,statY,100,30,6);ctx.fill();
-        ctx.fillStyle=color;ctx.font="bold 14px DM Mono,monospace";
-        ctx.fillText(String(val),sx+8,statY+19);
-        ctx.fillStyle="#64748B";ctx.font="10px Outfit,sans-serif";
-        ctx.fillText(label,sx+8,statY+29);
-        sx+=108;
+      let sx=W-PAD;
+      [...statItems].reverse().forEach(({label,val,color,bg})=>{
+        const valTxt=String(val);
+        ctx.font="bold 28px DM Mono,monospace";
+        const valW=ctx.measureText(valTxt).width;
+        ctx.font="14px Outfit,sans-serif";
+        const lblW=ctx.measureText(label).width;
+        const pillW=Math.max(valW,lblW)+32;
+        sx-=pillW+12;
+        ctx.fillStyle=bg;
+        rRect(ctx,sx,24,pillW,90,14);ctx.fill();
+        ctx.strokeStyle=color+"44";ctx.lineWidth=1.5;
+        rRect(ctx,sx,24,pillW,90,14);ctx.stroke();
+        ctx.fillStyle=color;
+        ctx.font="bold 28px DM Mono,monospace";
+        const vw=ctx.measureText(valTxt).width;
+        ctx.fillText(valTxt,sx+(pillW-vw)/2,64);
+        ctx.fillStyle=color+"99";
+        ctx.font="13px Outfit,sans-serif";
+        const lw=ctx.measureText(label).width;
+        ctx.fillText(label,sx+(pillW-lw)/2,88);
       });
 
-      // Column headers
-      const col1X=PADDING, col2X=W/2+COL_GAP/2;
-      const colW=W/2-PADDING-COL_GAP/2;
-      const contentY=HEADER_H+PADDING;
+      // Header bottom line
+      ctx.strokeStyle="#334155";ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(PAD,HEADER_H-8);ctx.lineTo(W-PAD,HEADER_H-8);ctx.stroke();
 
-      // Missing header
-      ctx.fillStyle="#EF4444";
-      ctx.font="bold 16px Outfit,sans-serif";
-      ctx.fillText(`❌ Eksiklerim (${stats.missing})`,col1X,contentY-8);
-      // Spare header
-      ctx.fillStyle="#F59E0B";
-      ctx.font="bold 16px Outfit,sans-serif";
-      ctx.fillText(`⭐ Fazlalarım (${stats.spareCount})`,col2X,contentY-8);
+      // ── COLUMN HEADERS ───────────────────────────────────────
+      // Missing
+      ctx.fillStyle="#f87171";
+      ctx.font="bold 32px Outfit,sans-serif";
+      ctx.fillText(`EKSİKLERİM`,PAD,CONTENT_Y-12);
+      ctx.fillStyle="#64748B";
+      ctx.font="20px Outfit,sans-serif";
+      ctx.fillText(`${stats.missing} sticker · ${missingTeams.length} takım`,PAD+ctx.measureText("EKSİKLERİM").width+20,CONTENT_Y-12);
 
-      // Draw separator line
-      ctx.strokeStyle="#334155";ctx.lineWidth=1;
-      ctx.beginPath();ctx.moveTo(W/2,contentY-20);ctx.lineTo(W/2,contentY+contentH+10);ctx.stroke();
+      // Spare
+      ctx.fillStyle="#fbbf24";
+      ctx.font="bold 32px Outfit,sans-serif";
+      ctx.fillText(`FAZLALARIM`,MID+24,CONTENT_Y-12);
+      ctx.fillStyle="#64748B";
+      ctx.font="20px Outfit,sans-serif";
+      ctx.fillText(`${stats.spareCount} sticker · ${spareTeams.length} takım`,MID+24+ctx.measureText("FAZLALARIM").width+20,CONTENT_Y-12);
 
-      // Draw team rows function
-      const drawTeams=(teams,startX,startY,chipColor,chipBg)=>{
-        let y=startY;
-        teams.forEach(([tKey,arr])=>{
-          const data=TEAMS[tKey];
-          // Team row
+      // Center divider
+      ctx.strokeStyle="#334155";ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(MID,CONTENT_Y-50);ctx.lineTo(MID,H-FOOTER_H);ctx.stroke();
+
+      // ── DRAW TEAMS ───────────────────────────────────────────
+      const TEAM_H=36, CHIP_H=28, CHIP_W_BASE=48, CHIP_GAP=6, ROW_GAP=8;
+      const CHIPS_PER_ROW=Math.floor((COL_W-8)/(CHIP_W_BASE+CHIP_GAP));
+
+      const drawTeams=(teams,startX,startY,accent,chipBg,borderC)=>{
+        // Two sub-columns within each half
+        const subW=(COL_W-16)/2;
+        let col0Y=startY, col1Y=startY;
+        teams.forEach((entry,idx)=>{
+          const [tKey,arr]=entry;
+          const tData=TEAMS[tKey];
+          const rows=Math.ceil(arr.length/Math.floor((subW)/(CHIP_W_BASE+CHIP_GAP)));
+          const blockH=TEAM_H+rows*(CHIP_H+CHIP_GAP)+ROW_GAP;
+          // Alternate sub-columns
+          let bx,by;
+          if(col0Y<=col1Y){bx=startX;by=col0Y;col0Y+=blockH;}
+          else{bx=startX+subW+16;by=col1Y;col1Y+=blockH;}
+          // Stay within content area
+          const maxY=H-FOOTER_H-8;
+          if(by+blockH>maxY)return;
+
+          // Team label row
           ctx.fillStyle="#1E293B";
-          ctx.fillRect(startX,y,colW,TEAM_ROW_H-2);
-          // Flag emoji
-          ctx.font="14px serif";
-          ctx.fillText(data.flag||"",startX+4,y+18);
-          // Team name
-          ctx.fillStyle="#94A3B8";
-          ctx.font="bold 11px Outfit,sans-serif";
-          ctx.fillText(tKey,startX+26,y+18);
+          rRect(ctx,bx,by,subW,TEAM_H,8);ctx.fill();
+          ctx.strokeStyle=borderC+"44";ctx.lineWidth=1;
+          rRect(ctx,bx,by,subW,TEAM_H,8);ctx.stroke();
+
+          // Flag
+          ctx.font="18px serif";
+          ctx.fillText(tData.flag||"",bx+8,by+24);
+
+          // Team code
+          ctx.fillStyle=accent;
+          ctx.font="bold 16px Outfit,sans-serif";
+          ctx.fillText(tKey,bx+34,by+24);
+
           // Count badge
-          const countTxt=`${arr.length}`;
-          const countW=ctx.measureText(countTxt).width+8;
+          const badge=String(arr.length);
+          ctx.font="bold 13px DM Mono,monospace";
+          const bw=ctx.measureText(badge).width+14;
           ctx.fillStyle=chipBg;
-          roundRect(ctx,startX+colW-countW-4,y+4,countW,TEAM_ROW_H-10,4);ctx.fill();
-          ctx.fillStyle=chipColor;ctx.font="bold 10px DM Mono,monospace";
-          ctx.fillText(countTxt,startX+colW-countW,y+16);
-          y+=TEAM_ROW_H;
+          rRect(ctx,bx+subW-bw-4,by+6,bw,TEAM_H-12,6);ctx.fill();
+          ctx.fillStyle=accent;
+          ctx.font="bold 13px DM Mono,monospace";
+          ctx.fillText(badge,bx+subW-bw/2-ctx.measureText(badge).width/2-4,by+22);
+
           // Chips
-          let cx=startX+4,chipRow=0;
-          arr.forEach((s,idx)=>{
+          const cpr=Math.floor(subW/(CHIP_W_BASE+CHIP_GAP));
+          let cx=bx,cy=by+TEAM_H+2;
+          arr.forEach((s,i)=>{
             const label=s.replace(tKey,"");
             ctx.fillStyle=chipBg;
-            roundRect(ctx,cx,y,CHIP_W,CHIP_H,4);ctx.fill();
-            ctx.strokeStyle=chipColor;ctx.lineWidth=1;
-            roundRect(ctx,cx,y,CHIP_W,CHIP_H,4);ctx.stroke();
-            ctx.fillStyle=chipColor;ctx.font="bold 9px DM Mono,monospace";
+            rRect(ctx,cx,cy,CHIP_W_BASE,CHIP_H,6);ctx.fill();
+            ctx.strokeStyle=accent+"88";ctx.lineWidth=1;
+            rRect(ctx,cx,cy,CHIP_W_BASE,CHIP_H,6);ctx.stroke();
+            ctx.fillStyle=accent;
+            ctx.font="bold 12px DM Mono,monospace";
             const tw=ctx.measureText(label).width;
-            ctx.fillText(label,cx+(CHIP_W-tw)/2,y+14);
-            cx+=CHIP_W+CHIP_GAP;
-            if((idx+1)%CHIPS_PER_ROW===0){cx=startX+4;y+=CHIP_H+CHIP_GAP;}
+            ctx.fillText(label,cx+(CHIP_W_BASE-tw)/2,cy+19);
+            cx+=CHIP_W_BASE+CHIP_GAP;
+            if((i+1)%cpr===0){cx=bx;cy+=CHIP_H+CHIP_GAP;}
           });
-          if(arr.length%CHIPS_PER_ROW!==0)y+=CHIP_H+CHIP_GAP;
-          y+=8;
         });
       };
 
-      drawTeams(missingTeams,col1X,contentY,"#EF4444","#2d0a0a");
-      drawTeams(spareTeams,col2X,contentY,"#F59E0B","#422006");
+      drawTeams(missingTeams,PAD,CONTENT_Y,"#f87171","#2d0a0a","#ef4444");
+      drawTeams(spareTeams,MID+24,CONTENT_Y,"#fbbf24","#422006","#f59e0b");
 
-      // Footer
-      const footerY=H-FOOTER_H;
-      ctx.fillStyle="#1E293B";
-      ctx.fillRect(0,footerY,W,FOOTER_H);
-      ctx.fillStyle="#334155";ctx.fillRect(0,footerY,W,1);
+      // ── FOOTER ───────────────────────────────────────────────
+      const FY=H-FOOTER_H;
+      ctx.fillStyle="rgba(15,23,42,0.9)";
+      ctx.fillRect(0,FY,W,FOOTER_H);
+      ctx.strokeStyle="#334155";ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(0,FY);ctx.lineTo(W,FY);ctx.stroke();
 
-      // Footer logo small
-      await new Promise((res)=>{
+      await new Promise(res=>{
         const img=new Image();
-        img.onload=()=>{ctx.drawImage(img,PADDING,footerY+10,48,48);res();};
-        img.onerror=res;
-        img.src="/logo.png";
+        img.onload=()=>{ctx.drawImage(img,PAD,FY+10,60,60);res();};
+        img.onerror=res;img.src="/logo.png";
       });
-      ctx.fillStyle="#94A3B8";ctx.font="bold 14px Outfit,sans-serif";
-      ctx.fillText("mystickerfolio.com",PADDING+60,footerY+28);
-      ctx.fillStyle="#475569";ctx.font="11px Outfit,sans-serif";
-      ctx.fillText("Ücretsiz Panini FIFA WC 2026 Sticker Takip Uygulaması",PADDING+60,footerY+46);
 
-      // Date
+      ctx.fillStyle="#CBD5E1";
+      ctx.font="bold 22px Outfit,sans-serif";
+      ctx.fillText("mystickerfolio.com",PAD+76,FY+36);
+      ctx.fillStyle="#475569";
+      ctx.font="16px Outfit,sans-serif";
+      ctx.fillText("Ücretsiz Panini FIFA WC 2026 Sticker Takip Uygulaması",PAD+76,FY+60);
+
       const dateStr=new Date().toLocaleDateString("tr-TR",{day:"2-digit",month:"long",year:"numeric"});
-      ctx.fillStyle="#475569";ctx.font="11px Outfit,sans-serif";
-      const dateW=ctx.measureText(dateStr).width;
-      ctx.fillText(dateStr,W-PADDING-dateW,footerY+35);
+      ctx.fillStyle="#475569";ctx.font="16px Outfit,sans-serif";
+      const dw=ctx.measureText(dateStr).width;
+      ctx.fillText(dateStr,W-PAD-dw,FY+45);
 
-      // Convert to blob
+      // ── EXPORT ───────────────────────────────────────────────
       const blob=await new Promise(res=>canvas.toBlob(res,"image/png",1));
       const file=new File([blob],"mystickerfolio.png",{type:"image/png"});
-
-      // Try Web Share API first (mobile)
       if(navigator.canShare&&navigator.canShare({files:[file]})){
         await navigator.share({files:[file],title:"MyStickerFolio - Sticker Koleksiyonum",text:"mystickerfolio.com"});
       } else {
-        // Fallback: download
         const a=document.createElement("a");
         a.href=URL.createObjectURL(blob);
         a.download=`mystickerfolio-${new Date().toISOString().slice(0,10)}.png`;
@@ -1134,12 +1163,12 @@ function ShareModal({col,t,onClose}){
     setGenerating(false);
   };
 
-  // Helper: rounded rect
-  function roundRect(ctx,x,y,w,h,r){
-    ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
-    ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
-    ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
-    ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+  function rRect(ctx,x,y,w,h,r){
+    ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);
+    ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);
+    ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);
+    ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);
+    ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
   }
 
   return(
