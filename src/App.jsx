@@ -621,7 +621,7 @@ function Chip({id,state,onToggle,readonly}){
   return(
     <button onClick={()=>!readonly&&onToggle(id)} style={{
       background:cfg.bg,color:cfg.text,border:`1.5px solid ${cfg.border}`,
-      borderRadius:8,fontSize:11,fontFamily:"'DM Mono',monospace",fontWeight:500,
+      borderRadius:8,fontSize:11,fontFamily:"DM Mono,monospace",fontWeight:500,
       padding:"7px 6px",cursor:readonly?"default":"pointer",
       minWidth:44,textAlign:"center",transition:"all 0.12s",lineHeight:1,userSelect:"none",position:"relative",
     }}
@@ -629,8 +629,205 @@ function Chip({id,state,onToggle,readonly}){
     onMouseLeave={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow="none";}}
     >
       {id}
-      {spareCount>0&&<span style={{position:"absolute",top:-5,right:-5,background:"#F59E0B",color:"#fff",fontSize:8,fontFamily:"'Outfit',sans-serif",fontWeight:800,borderRadius:99,padding:"1px 4px",lineHeight:1,minWidth:14,textAlign:"center"}}>{spareCount}x</span>}
+      {spareCount>0&&<span style={{position:"absolute",top:-5,right:-5,background:"#F59E0B",color:"#fff",fontSize:8,fontFamily:"Outfit,sans-serif",fontWeight:800,borderRadius:99,padding:"1px 4px",lineHeight:1,minWidth:14,textAlign:"center"}}>{spareCount}x</span>}
     </button>
+  );
+}
+
+// ─── STICKER PLAYER DATA ─────────────────────────────────────────────────────
+const STICKER_NAMES = {
+  ALG: [null,'WE ARE ALGERIA','ALEXIS GUENDOUZ','RAMY BENSEBAINI','YOUCEF ATAL','RAYAN AÏT-NOURI','MOHAMED AMINE TOUGAI','AÏSSA MANDI','ISMAËL BENNACER','HOUSSEM AOUAR','HICHAM BOUDAOUI','RAMIZ ZERROUKI','NABIL BENTALEB','11','FARÈS CHAÏBI','RIYAD MAHREZ','SAÏD BENRAHMA','ANIS HADJ MOUSSA','AMINE GOUIRI','BAGHDAD BOUNEDJAH','MOHAMMED AMOURA'],
+  ARG: [null,'WE ARE ARGENTINA','EMILIANO MARTÍNEZ','NAHUEL MOLINA','CRISTIAN ROMERO','NICOLÁS OTAMENDI','NICOLÁS TAGLIAFICO','LEONARDO BALERDI','ENZO FERNÁNDEZ','ALEXIS MAC ALLISTER','RODRIGO DE PAUL','EXEQUIEL PALACIOS','LEANDRO PAREDES','11','NICO PAZ','FRANCO MASTANTUONO','NICO GONZÁLEZ','LIONEL MESSI','LAUTARO MARTÍNEZ','JULIÁN ÁLVAREZ','GIULIANO SIMEONE'],
+  AUS: [null,'WE ARE AUSTRALIA','MATHEW RYAN','JOE GAUCI','HARRY SOUTTAR','ALESSANDRO CIRCUATI','JORDAN BOS','AZIZ BEHICH','CAMERON BURGESS','LEWIS MILLER','MILOS DEGENEK','JACKSON IRVINE','RILEY MCGREE','11','AIDEN O\'NEILL','CONNOR METCALFE','PATRICK VAZBEK','CRAIG GOODWIN','KUSINI YENGI','NESTORY IRANKUNDA','MOHAMED TOURÉ'],
+  AUT: [null,'WE ARE AUSTRIA','ALEXANDER SCHLAGER','PATRICK PENTZ','DAVID ALABA','KEVIN DANSO','PHILIPP LIENHART','STEFAN POSCH','PHILLIPP MWENE','ALEXANDER PRASS','XAVER SCHLAGER','MARCEL SABITZER','KONRAD LAIMER','11','FLORIAN GRILLITSCH','NICOLAS SEIWALD','ROMANO SCHMID','PATRICK WIMMER','CHRISTOPH BAUMGARTNER','MICHAEL GREGORITSCH','MARKO ARNAUTOVIĆ'],
+  BEL: [null,'WE ARE BELGIUM','THIBAUT COURTOIS','ARTHUR THEATE','TIMOTHY CASTAGNE','ZENO DEBAST','BRANDON MECHELE','MAXIM DE CUYPER','THOMAS MEUNIER','YOURI TIELEMANS','AMADOU ONANA','NICOLAS RASKIN','ALEXIS SAELEMAEKERS','11','HANS VANAKEN','KEVIN DE BRUYNE','JEREMY DOKU','CHARLES DE KETELAERE','LEANDRO TROSSARD','LOIS OPENDA','ROMELU LUKAKU'],
+  BIH: [null,'WE ARE BOSNIA-HERZEGOVINA','NIKOLA VASILJ','AMAR DEDIĆ','SEAD KOLAŠINAC','TARIK MUHAREMOVIĆ','NIHAD MUJAKIĆ','NIKOLA KATIĆ','AMIR HADŽIAHMETOVIĆ','BENJAMIN TAHIROVIĆ','ARMIN GIGOVIĆ','IVAN ŠUNJIĆ','IVAN BAŠIĆ','11','DŽENIS BURNIĆ','ESMIR BAJRAKTAREVIĆ','AMAR MEMIĆ','ERMEDIN DEMIROVIĆ','EDIN DŽEKO','SAMED BAŽDAR','HARIS TABAKOVIĆ'],
+  BRA: [null,'WE ARE BRAZIL','ALISSON','BENTO','MARQUINHOS','ÉDER MILITÃO','GABRIEL MAGALHÃES','DANILO','WESLEY','LUCAS PAQUETÁ','CASEMIRO','BRUNO GUIMARÃES','LUIZ HENRIQUE','11','VINÍCIUS JÚNIOR','RODRYGO','JOÃO PEDRO','MATHEUS CUNHA','GABRIEL MARTINELLI','RAPHINHA','ESTÊVÃO'],
+  CAN: [null,'WE ARE CANADA','DAYNE ST. CLAIR','ALPHONSO DAVIES','ALISTAIR JOHNSTON','SAMUEL ADEKUGBE','RICHIE LARYEA','DEREK CORNELIUS','MOÏSE BOMBITO','KAMAL MILLER','STEPHEN EUSTÁQUIO','ISMAËL KONÉ','JONATHAN OSORIO','11','JACOB SHAFFELBURG','MATHIEU CHOINIÈRE','NIKO SIGUR','TAJON BUCHANAN','LIAM MILLAR','CYLE LARIN','JONATHAN DAVID'],
+  CIV: [null,'WE ARE IVORY COAST','YAHIA FOFANA','GHISLAIN KONAN','WILFRIED SINGO','ODILON KOSSOUNOU','EVAN NDICKA','WALLY BOLY','EMMANUEL AGBADOU','OUSMANE DIOMANDE','FRANCK KESSIÉ','SEKO FOFANA','IBRAHIM SANGARÉ','11','JEAN-PHILIPPE GBAMIN','AMAD DIALLO','SÉBASTIEN HALLER','SIMON ADINGRA','YAN DIOMANDE','EVANN GUESSAND','OUMAR DIAKITÉ'],
+  COD: [null,'WE ARE DR CONGO','LIONEL MPASI','AARON WAN-BISSAKA','AXEL TUANZEBE','ARTHUR MASUAKU','CHANCEL MBEMBA','JORIS KAYEMBE','CHARLES PICKEL','NGAL\'AYEL MUKAU','EDO KAYEMBE','SAMUEL MOUTOUSSAMY','NOAH SADIKI','11','THÉO BONGONDA','MESCHACK ELIA','YOANE WISSA','BRIAN CIPENGA','FISTON MAYELE','CÉDRIC BAKAMBU','NATHANAËL MBUKU'],
+  COL: [null,'WE ARE COLOMBIA','CAMILO VARGAS','DAVID OSPINA','DAVINSON SÁNCHEZ','YERRY MINA','DANIEL MUÑOZ','JOHAN MOJICA','JHON LUCUMÍ','SANTIAGO ARIAS','JEFFERSON LERMA','KEVIN CASTAÑO','RICHARD RÍOS','11','JAMES RODRÍGUEZ','JUAN FERNANDO QUINTERO','JORGE CARRASCAL','JHON ARIAS','JHON CÓRDOBA','LUIS SUÁREZ','LUIS DÍAZ'],
+  CPV: [null,'WE ARE CAPE VERDE','VOZINHA','LOGAN COSTA','PICO','DINIEY','STEVEN MOREIRA','WAGNER PINA','JOÃO PAULO','YANNICK SEMEDO','KEVIN PINA','PATRICK ANDRADE','JAMIRO MONTEIRO','11','DEROY DUARTE','GARRY RODRIGUES','JOVANE CABRAL','RYAN MENDES','DAILON LIVRAMENTO','WILLY SEMEDO','BEBÉ'],
+  CRO: [null,'WE ARE CROATIA','DOMINIK LIVAKOVIĆ','DUJE ĆALETA-CAR','JOŠKO GVARDIOL','JOSIP STANIŠIĆ','LUKA VUŠKOVIĆ','JOSIP ŠUTALO','KRISTIJAN JAKIĆ','LUKA MODRIĆ','MATEO KOVAČIĆ','MARTIN BATURINA','LOVRO MAJER','11','MARIO PAŠALIĆ','PETAR SUČIĆ','IVAN PERIŠIĆ','MARCO PAŠALIĆ','ANTE BUDIMIR','ANDREJ KRAMARIĆ','FRANJO IVANOVIĆ'],
+  CUW: [null,'WE ARE CURAÇAO','ELOY ROOM','ARMANDO OBISPO','SHEREL FLORANUS','JURIËN GAARI','JOSHUA BRENET','ROSHON VAN EIJM_A','SHURANDY SAMBO','LIVANO COMENENCIA','GODFRIED ROEMERATOE','JUNINHO BACUNA','LEANDRO BACUNA','11','TAHITH CHONG','KENJI GORRÉ','JEARL MARGARITHA','JÜRGEN LOCADIA','JEREMY ANTONISSE','GERVANE KASTANEER','SONTJE HANSEN'],
+  CZE: [null,'WE ARE CZECHIA','MATĚJ KOVÁŘ','JINDŘICH STANĚK','LADISLAV KREJČÍ','VLADIMÍR COUFAL','JAROSLAV ZELENÝ','TOMÁŠ HOLEŠ','DAVID ZIMA','MICHAL SADÍLEK','LUKÁŠ PROVOD','LUKÁŠ ČERV','TOMÁŠ SOUČEK','11','PAVEL ŠULC','MATĚJ VYDRA','VASIL KUŠEJ','TOMÁŠ CHORÝ','VÁCLAV ČERNÝ','ADAM HLOŽEK','PATRIK SCHICK'],
+  ECU: [null,'WE ARE ECUADOR','HERNNAN GALÍNDEZ','GONZALO VALLE','PIERO HINCAPIÉ','PERVIS ESTUPIÑÁN','WILLIAN PACHO','ANGELO PRECIADO','JOEL ORDÓÑEZ','MOISÉS CAICEDO','ALAN FRANCO','KENDRY PÁEZ','PEDRO VITE','11','JOHN YEBOAH','LEONARDO CAMPANA','GONZALCO PLATA','NILSON ANGULO','ALAN MINDA','KEVIN RODRÍGUEZ','ENNER VALENCIA'],
+  EGY: [null,'WE ARE EGYPT','MOHAMED ELSHENAWY','MOHAMED HANY','MOHAMED HAMDY','YASSER IBRAHIM','KHALED SOBHI','RAMY RABIA','HOSSAM ABDELMAGUID','AHMED FATOUH','MARWAN ATTIA','ZIZO','HAMDY FATHY','11','MOHANAD LASHEEN','EMAM ASHOUR','OSAMA FAISAL','MOHAMED SALAH','MOSTAFA MOHAMED','TREZEGUET','OMAR MARMOUSH'],
+  ENG: [null,'WE ARE ENGLAND','JORDAN PICKFORD','JOHN STONES','MARC GUÉHI','EZRI KONSA','TRENT ALEXANDER-ARNOLD','REECE JAMES','DAN BURN','JORDAN HENDERSON','DECLAN RICE','JUDE BELLINGHAM','COLE PALMER','11','MORGAN ROGERS','ANTHONY GORDON','PHIL FODEN','BUKAYO SAKA','HARRY KANE','MARCUS RASHFORD','OLLIE WATKINS'],
+  ESP: [null,'WE ARE SPAIN','UNAI SIMÓN','ROBIN LE NORMAND','AYMERIC LAPORTE','DEAN HUIJSEN','PEDRO PORRO','DANI CARVAJAL','MARC CUCURELLA','MARTÍN ZUBIMENDI','RODRI','PEDRI','FABIÁN RUIZ','11','MIKEL MERINO','LAMINE YAMAL','DANI OLMO','NICO WILLIAMS','FERRAN TORRES','ÁLVARO MORATA','MIKEL OYARZABAL'],
+  FRA: [null,'WE ARE FRANCE','MIKE MAIGNAN','THÉO HERNÁNDEZ','WILLIAM SALIBA','JULES KOUNDÉ','IBRAHIMA KONATÉ','DAYOT UPAMECANO','LUCAS DIGNE','AURÉLIEN TCHOUAMÉNI','EDUARDO CAMAVINGA','MANU KONÉ','ADRIEN RABIOT','11','MICHAEL OLISE','OUSMANE DEMBÉLÉ','BRADLEY BARCOLA','DÉSIRÉ DOUÉ','KINGSLEY COMAN','HUGO EKITIKÉ','KYLIAN MBAPPÉ'],
+  GER: [null,'WE ARE GERMANY','MARC-ANDRÉ TER STEGEN','JONATHAN TAH','DAVID RAUM','NICO SCHLOTTERBECK','ANTONIO RÜDIGER','WALDEMAR ANTON','RIDLE BAKU','MAXIMILIAN MITTELSTÄDT','JOSHUA KIMMICH','FLORIAN WIRTZ','FELIX NMECHA','11','LEON GORETZKA','JAMAL MUSIALA','SERGE GNABRY','KAI HAVERTZ','LEROY SANÉ','KARIM ADEYEMI','NICK WOLTEMADE'],
+  GHA: [null,'WE ARE GHANA','LAWRENCE ATI ZIGI','TARIO LAMPTEY','MOHAMMED SALISU','ALIDU SEIDU','ALEXANDER DJIKU','GIDEON MENSAH','CALEB VIRENKYI','ABDUL ISSAHAKU FATAWU','THOMAS PARTEY','SALIS ABDUL SAMED','KAMALDEEN SULEMANA','11','MOHAMMED KUDUS','IÑAKI WILLIAMS','JORDAN AYEW','ANDRÉ AYEW','JOSEPH PAINTSIL','OSMAN BUKARI','ANTOINE SEMENYO'],
+  HAI: [null,'WE ARE HAITI','JOHNY PLACIDE','CARLENS ARCUS','MARTIN EXPÉRIENCE','JEAN-KÉVIN DUVERNE','RICARDO ADÉ','DUKE LACROIX','GARVEN METUSALA','HANNES DELCROIX','LEVERTON PIERRE','DANLEY JEAN JACQUES','JEAN-RICNER BELLEGARDE','11','CHRISTOPHER ATTYS','DERRICK ETIENNE JR.','JOSUÉ CASIMIR','RUBEN PROVIDENCE','DUCKENS NAZON','LOUICIUS DEEDSON','FRANTZDY PIERROT'],
+  IRN: [null,'WE ARE IRAN','ALIREZA BEIRANVAND','MORTEZA POURALIGANJI','EHSAN HAJSAFI','MILAD MOHAMMADI','SHOJAE KHALILZADEH','RAMIN REZAEIAN','HOSSEIN KANAANI','SADEGH MOHARRAMI','SALEH HARDANI','SAEED EZATOLAHI','SAMAN GHODDOS','11','OMID NOORAFKAN','ROOZBEH CHESHMI','MOHAMMAD MOHEBI','SARDAR AZNOUN','MEHDI TAREMI','ALIREZA JAHANBAKHSH','ALI GHOLIZADEH'],
+  IRQ: [null,'WE ARE IRAQ','JALAL HASSAN','REBIN SULAKA','HUSSEIN ALI','AKAM HASHEM','MERCHAS DOSKI','ZAID TAHSEEN','MANAF YOUNIS','ZIDANE IQBAL','AMIR AL-AMMARI','IBRAHIM BAYESH','ALI JASIM','11','YOUSSEF AMYN','AIMAR SHER','MARKO FARJI','OSAMA RASHID','ALI AL-HAMADI','AYMEN HUSSEIN','MOHANAD ALI'],
+  JOR: [null,'WE ARE JORDAN','YAZEED ABULAILA','IHSAN HADDAD','MOHAMMAD ABU HASHISH','YAZAN AL-ARAB','ABDALLAH NASIB','SALEM AL-AJAALIN','MOHAMMAD ABU AL-NADI','IBRAHIM SADEH','NIZAR AL-RASHDAN','NOOR AL-RAWABDEH','MOHANNAD ABU TAHA','11','AMER JAMOUS','MOUSA AL-TAAMARI','YAZAN AL-NAIMAT','MAHMOUD AL-MARDI','ALI OLWAN','MOHAMMAD ABU ZRAYQ','IBRAHIM SABRA'],
+  JPN: [null,'WE ARE JAPAN','ZION SUZUKI','HENRY HEROKI MOCHIZUKI','AYUMU SEKO','JUNNOSUKE SUZUKI','SHOGO TANIGUCHI','TSUYOSHI WATANABE','KAISHU SANO','YUKI SOMA','AO TANAKA','DAICHI KAMADA','TAKEFUSA KUBO','11','RITSU DOAN','KEITO NAKAMURA','TAKUMI MINAMINO','SHUTO MACHINO','JUNYA ITO','KOKI OGAWA','AYASE UEDA'],
+  KOR: [null,'WE ARE SOUTH KOREA','HYEONWOO JO','SEUNGGYU KIM','MINJAE KIM','YUMIN CHO','YOUNGWOO SEOL','HANBEOM LEE','TAESEOK LEE','INBEOM HWANG','JAESUNG LEE','INBEOM HWANG','KANGIN LEE','11','SEUNGHO PAIK','JENS CASTROP','DONGGYEONG LEE','GUESUNG CHO','HEUNGMIN SON','HEECHAN HWANG','HYEONGYU OH'],
+  KSA: [null,'WE ARE SAUDI ARABIA','NAWAF ALAQIDI','ABDULRAHMAN ALSANBI','SAUD ABDULHAMID','NAWAF BUWASHL','JEHAD THIKRI','MOTEB ALHARBI','HASSAN ALTAMBAKTI','MUSAB ALJUWAYR','ZIYAD ALJOHANI','ABDULLAH ALKHAIBARI','NASSER ALDAWSARI','11','SALEH ALSHAMRANI','MARWAN ALSAHAFI','SALEM ALDAWSARI','ABDULRAHMAN ALOBOUD','FERAS ALBRIKAN','SALEH ALSHEHRI','ABDULLAH ALHAMDAN'],
+  MAR: [null,'WE ARE MOROCCO','YASSINE BOUNOU','MUNIR EL KAJOUI','ACHRAF HAKIMI','NOUSSAIR MAZRAOUI','NAYEF AGUERD','ROMAIN SAÏSS','JAWAD EL YAMIQ','ADAM MASINA','SOFYAN AMRABAT','AZZEDINE OUNAHI','ELIESSE BEN SEGHIR','11','BILAL EL KHANNOUSS','ISMAEL SAIBARI','YOUSSEF EN-NESYRI','ABDE EZZALZOULI','SOFIANE RAHIMI','BRAHIM DÍAZ','AYOUB EL KAABI'],
+  MEX: [null,'WE ARE MEXICO','LUIS MALAGÓN','JOHAN VÁSQUEZ','JORGE SÁNCHEZ','CÉSAR MONTES','JESÜS GALLARDO','ISRAEL REYES','DIEGO LAINEZ','CARLOS RODRÍGUEZ','EDSON ÁLVAREZ','ORBELÍN PINEDA','MARCEL RUIZ','11','ERICK SÁNCHEZ','HIRVING LOZANO','SANTIAGO GIMÉNEZ','RAÚL JIMÉNEZ','ALEXIS VEGA','ROBERTO ALVARADO','CÉSAR HUERTA'],
+  NED: [null,'WE ARE NETHERLANDS','BART VERBRUGGEN','VIRGIL VAN DIJK','MICKY VAN DE VEN','JURRIËN TIMBER','DENZEL DUMFRIES','NATHAN AKÉ','JEREMIE FRIMPONG','JAN PAUL VAN HECKE','TIJJANI REIJNDERS','RYAN GRAVENBERCH','TEUN KOOPMEINERS','11','FRENKIE DE JONG','XAVI SIMONS','JUSTIN KLUIVERT','MEMPHIS DEPAY','DONYELL MALEN','WOUT WEGHORST','CODY GAKPO'],
+  NOR: [null,'WE ARE NORWAY','ØRJAN NYLAND','JULIAN RYERSON','LEO ØSTIGÅRD','KRISTOFFER VASSBAKK AJER','MARCUS HOLMGREN PEDERSEN','DAVID MØLLER WOLFE','TORBJØRN HEGGEM','MORTEN THORSBY','MARTIN ØDEGAARD','SANDER BERGE','ANDREAS SCHJELDERUP','11','PATRICK BERG','ERLING HAALAND','ALEXANDER SØRLOTH','ARON DØNNUM','JØRGEN STRAND LARSEN','ANTONIO NUSA','OSCAR BOBB'],
+  NZL: [null,'WE ARE NEW ZEALAND','MAX CROCOMBE','ALEX PAULSEN','MICHAEL BOXALL','LIBERATO CACACE','TIM PAYNE','TYLER BINDON','FRANCIS DE VRIES','FINN SURMAN','JOE BELL','SARPREET SINGH','RYAN THOMAS','11','MATTHEW GARBETT','MARKO STAMENIC','BEN OLD','CHRIS WOOD','ELIJAH JUST','CALLUM MCCOWATT','KOSTA BARBAROUSES'],
+  PAN: [null,'WE ARE PANAMA','ORLANDO MOSQUERA','LUIS MEJÍA','FIDEL ESCOBAR','ANDRÉS ANDRADE','MICHAEL AMIR MURILLO','ERIC DAVIS','JOSÉ CÓRDOBA','CÉSAR BLACKMAN','CRISTIAN MARTÍNEZ','ANÍBAL GODOY','ADALBERTO CARRASQUILLA','11','ÉDGAR BÁRCENAS','CARLOS HARVEY','ISMAEL DÍAZ','JOSÉ FAJARDO','CECILIO WATERMAN','JOSÉ LUIS RODRÍGUEZ','ALBERTO QUINTERO'],
+  PAR: [null,'WE ARE PARAGUAY','ROBERTO FERNÁNDEZ','ORLANDO GILL','GUSTAVO GOMÉZ','FABIÁN BALBUENA','JUAN JOSÉ CÁCERES','OMAR ALDERETE','JÚNIOR ALONSO','MATHÍAS VILLASANTI','DIEGO GÓMEZ','DAMIÁN BOBADILLA','ANDRÉS CUBAS','11','MATÍAS GALARZA FONDA','JULIO ENCISO','ALEJANDRO ROMERO GAMARRA','MIGUEL ALMIRÓN','RAMÓN SOSA','ÁNGEL ROMERO','ANTONIO SANABRIA'],
+  POR: [null,'WE ARE PORTUGAL','DIOGO COSTA','JOSÉ SÁ','RÚBEN DIAS','JOÃO CANCELO','DIOGO DALOT','NUNO MENDES','GONÇALO INÁCIO','BERNARDO SILVA','BRUNO FERNANDES','RÚBEN NEVES','VITINHA','11','JOÃO NEVES','CRISTIANO RONALDO','FRANCISCO TRINCÃO','JOÃO FÉLIX','GONÇALO RAMOS','PEDRO NETO','RAFAEL LEÃO'],
+  QAT: [null,'WE ARE QATAR','MESHAAL BARSHAM','SULTAN ALBRAKE','LUCAS MENDES','HOMAM AHMED','BOUALEM KHOUKHI','PEDRO MIGUEL','TAREK SALMAN','MOHAMMED MANNAI','KARIM BOUDIAF','ASSIM MADIBO','HAMED FATEHI','11','MOHAMMED WAAD','ABDULAZIZ HATEM','HASSAN AL-HAYDOS','EDMILSON JUNIOR','AKRAM HASSAN AFIF','AHMED AL-GANEHI','ALMOEZ ALI'],
+  RSA: [null,'WE ARE SOUTH AFRICA','RONWEN WILLIAMS','SIPHO CHAINE','AUBREY MODIBA','SAMUKELE KABINI','MBEKEZELI MBOKAZI','KHULISO NDAMANE','SIYABONGA NGEZANA','KHULISO MUDAU','NKOSINATHI SIBISI','TEBOHO MOKOENA','THALENTE MBATHA','11','BATHUSI AUBAAS','VAYA SITHOLE','SIPHO MBULE','LYLE FOSTER','IQRAAM RAYNERS','MDUDUZI NKOTA','OSWIN APPOLLIS'],
+  SCO: [null,'WE ARE SCOTLAND','ANGUS GUNN','JACK HENDRY','KIERAN TIERNEY','AARON HICKEY','ANDREW ROBERTSON','SCOTT MCKENNA','JOHN SOUTTAR','ANTHONY RALSTON','GRANT HANLEY','SCOTT MCTOMINAY','BILLY GILMOUR','11','LEWIS FERGUSON','RYAN CHRISTIE','KENNY MCLEAN','JOHN MCGINN','LYNDON DYKES','CHÉ ADAMS','BEN GANNON-DOAK'],
+  SEN: [null,'WE ARE SENEGAL','ÉDOUARD MENDY','YEHVANN DIOUF','MOUSSA NIAKHATÉ','ABDOULAYE SECK','ISMAÏL JAKOBS','EL HADJI MALICK DIOUF','KALIDOU KOULIBALY','IDRISSA GANA GUEYE','PAPE MATAR SARR','PAPE GUEYE','HABIB DIARRA','11','LAMINE CAMARA','SADIO MANÉ','ISMAÏLA SARR','BOULAYE DIA','ILIMAN NDIAYE','NICOLAS JACKSON','KREPIN DIATTA'],
+  SUI: [null,'WE ARE SWITZERLAND','GREGOR KOBEL','YVON MVOGO','MANUEL AKANJI','RICARDO RODRÍGUEZ','NICO ELVEDI','AURÈLE AMENDA','SILVAN WIDMER','GRANIT XHAKA','DENIS ZAKARIA','REMO FREULER','FABIAN RIEDER','11','ARDON JASHARI','JOHAN MANZAMBI','MICHEL AEBISCHER','BREEL EMBOLO','RUBEN VARGAS','DAN NDOYE','ZEKI AMDOUNI'],
+  SWE: [null,'WE ARE SWEDEN','VIKTOR JOHANSSON','ISAK HIEN','GABRIEL GUDMUNDSSON','EMIL HOLM','VICTOR NILSSON LINDELÖF','GUSTAF LAGERBIELKE','LUCAS BERGVALL','HUGO LARSSON','JESPER KARLSTRÖM','YASIN AYARI','MATTIAS SVANBERG','11','DANIEL SVENSSON','KEN SEMA','ROONY BARDGHJI','DEJAN KULUSEVSKI','ANTHONY ELANGA','ALEXANDER ISAK','VIKTOR GYÖKERES'],
+  TUN: [null,'WE ARE TUNISIA','BECHIR BEN SAÏD','AYMEN DAHMEN','YAN VALERY','MONTASSAR TALBI','YASSINE MERIAH','ALI ABDI','DYLAN BRONN','ELLYES SKHIRI','AÏSSA LAÏDOUNI','FERJANI SASSI','MOHAMED ALI BEN ROMDHANE','11','HANNIBAL MEJBRI','ELIAS ACHOURI','ELIAS SAAD','HAZEM MASTOURI','ISMAËL GHARBI','SAYFALLAH LTAIEF','NAÏM SLITI'],
+  TUR: [null,'WE ARE TURKEY','UĞURCAN ÇAKIR','MERT MÜLDÜR','ZEKİ ÇELİK','ABDÜLKERİM BARDAKCI','ÇAĞLAR SÖYÜNCÜ','MERİH DEMİRAL','FERDİ KADIOĞLU','KAAN AYHAN','İSMAİL YÜKSEK','HAKAN ÇALHANOĞLU','ORKUN KÖKÇÜ','11','ARDA GÜLER','İRFAN CAN KAHVECİ','YUNUS AKGÜN','CAN UZUN','BARIŞ ALPER YILMAZ','KEREM AKTÜRKOĞLU','KENAN YILDIZ'],
+  URU: [null,'WE ARE URUGUAY','SERGIO ROCHET','SANTIAGO MELE','RONALD ARAÚJO','JOSÉ MARÍA GIMÉNEZ','SEBASTIÁN CÁCERES','MATHÍAS OLIVERA','GUILLERMO VARELA','NAHITAN NÁNDEZ','FEDERICO VALVERDE','GIORGIAN DE ARRASCAETA','RODRIGO BENTANCUR','11','MANUEL UGARTE','NICOLÁS DE LA CRUZ','MAXI ARAÚJO','DARWIN NÚÑEZ','FEDERICO VIÑAS','RODRIGO AGUIRRE','FACUNDO PELLISTRI'],
+  USA: [null,'WE ARE USA','MATT FREESE','CHRIS RICHARDS','TIM REAM','MARK MCKENZIE','TIM REAM','ANTONEE ROBINSON','TYLER ADAMS','TANNER TESSMANN','WESTON MCKENNIE','CRISTIAN ROLDAN','TIMOTHY WEAH','11','DIEGO LUNA','MALIK TILLMAN','CHRISTIAN PULISIC','BRENDEN AARONSON','RICARDO PEPI','HAJI WRIGHT','FOLARIN BALOGUN'],
+  UZB: [null,'WE ARE UZBEKISTAN','UTKIR VUSUPOV','FAIRUKH SAYFIEV','SHERZOD NASRULLAEV','UMAR ESHMURODOV','HUSNIDDIN ALIQULOV','RUSTAM ASHURMATOV','KHOJAKBAR ALIJONOV','ABDUKODIR KHUSANOV','ODILJON HAMROBEKOV','OTABEK SHUKUROV','JAMSHID ISKANDEROV','11','AZIZBEK TURGUNBOEV','KHOJIMAT ERKINOV','ELDOR SHOMURODOV','OSTON URUNOV','JALOLIDDIN MASHARIPOV','IGOR SERGEEV','ABBOSBEK FAYZULLAEV'],
+};
+
+// ─── ALBUM PAGE POPUP ────────────────────────────────────────────────────────
+function AlbumPagePopup({tKey,data,col,onToggle,t,onClose,readonly}){
+  const th=useTheme();
+  const names=STICKER_NAMES[tKey]||[];
+  const stickers=data.stickers; // e.g. ["MEX1","MEX2",...]
+
+  // Get sticker id by number
+  const sid=(n)=>stickers[n-1]||null;
+  const state=(n)=>{const s=sid(n);return s?col[s]||0:0;};
+  const cnt=(n)=>{const s=sid(n);return s?Math.max(0,(col[s]||0)-1):0;};
+
+  const adjust=(n,delta)=>{
+    const s=sid(n);if(!s||readonly)return;
+    const cur=col[s]||0;
+    const next=Math.max(0,cur+delta);
+    if(next===0){onToggle(s,0);}else{onToggle(s,next);}
+  };
+
+  // Color per state
+  const cardColor=(n)=>{
+    const v=state(n);
+    if(v===0)return{bg:th.card,border:th.border,numColor:th.textMuted,nameColor:th.textFaint};
+    if(v===1)return{bg:th.chipHave.bg,border:th.chipHave.border,numColor:th.chipHave.text,nameColor:th.chipHave.text};
+    return{bg:th.chipSpare.bg,border:th.chipSpare.border,numColor:th.chipSpare.text,nameColor:th.chipSpare.text};
+  };
+
+  // Counter component
+  const Counter=({n})=>{
+    const c=cnt(n);const v=state(n);
+    if(readonly)return null;
+    return(
+      <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:4,marginTop:6}}>
+        <button onClick={e=>{e.stopPropagation();adjust(n,-1);}} style={{width:22,height:22,borderRadius:6,border:`1px solid ${th.borderMid}`,background:th.bg,cursor:"pointer",fontSize:14,display:"flex",alignItems:"center",justifyContent:"center",color:th.textSub,fontWeight:700,lineHeight:1}}>−</button>
+        <span style={{fontFamily:"DM Mono,monospace",fontSize:11,fontWeight:700,color:v>=2?th.chipSpare.text:v===1?th.chipHave.text:th.textFaint,minWidth:16,textAlign:"center"}}>{v}</span>
+        <button onClick={e=>{e.stopPropagation();adjust(n,1);}} style={{width:22,height:22,borderRadius:6,border:`1px solid ${th.borderMid}`,background:th.bg,cursor:"pointer",fontSize:14,display:"flex",alignItems:"center",justifyContent:"center",color:th.textSub,fontWeight:700,lineHeight:1}}>+</button>
+      </div>
+    );
+  };
+
+  // Vertical sticker card (normal)
+  const VCard=({n})=>{
+    const cc=cardColor(n);const nm=names[n]||'';
+    const isSpecial=n===1||n===13;
+    return(
+      <div onClick={()=>{if(!readonly)adjust(n,state(n)===0?1:-1+(state(n)>0?0:1));}} style={{
+        background:cc.bg,border:`1.5px solid ${cc.border}`,borderRadius:10,
+        padding:"6px 4px",display:"flex",flexDirection:"column",alignItems:"center",
+        cursor:readonly?"default":"pointer",transition:"all 0.15s",minHeight:100,
+        position:"relative",justifyContent:"space-between",
+      }}
+      onMouseEnter={e=>{if(!readonly)e.currentTarget.style.transform="translateY(-2px)";}}
+      onMouseLeave={e=>{e.currentTarget.style.transform="";}}
+      >
+        <div style={{display:"flex",flexDirection:"column",alignItems:"center",flex:1,width:"100%"}}>
+          <div style={{fontFamily:"DM Mono,monospace",fontWeight:800,fontSize:9,color:cc.numColor,marginBottom:2,textAlign:"center"}}>{tKey}{n}</div>
+          {!isSpecial&&nm&&<div style={{fontFamily:"Outfit,sans-serif",fontSize:7,color:cc.nameColor,textAlign:"center",lineHeight:1.2,fontWeight:600,padding:"0 2px"}}>{nm}</div>}
+          {isSpecial&&nm&&<div style={{fontFamily:"Outfit,sans-serif",fontSize:7,color:cc.nameColor,textAlign:"center",lineHeight:1.2,flex:1,display:"flex",alignItems:"center",padding:"0 2px"}}>{nm}</div>}
+        </div>
+        <Counter n={n}/>
+      </div>
+    );
+  };
+
+  // Wide sticker card (no. 13 — landscape, fills height of 11+12 row)
+  const WCard=({n})=>{
+    const cc=cardColor(n);
+    return(
+      <div onClick={()=>{if(!readonly){const v=state(n);adjust(n,v===0?1:-1+(v>0?0:1));}}} style={{
+        background:cc.bg,border:`1.5px solid ${cc.border}`,borderRadius:10,
+        padding:"8px 10px",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",
+        cursor:readonly?"default":"pointer",transition:"all 0.15s",height:"100%",
+      }}
+      onMouseEnter={e=>{if(!readonly)e.currentTarget.style.transform="translateY(-2px)";}}
+      onMouseLeave={e=>{e.currentTarget.style.transform="";}}
+      >
+        <div style={{fontFamily:"DM Mono,monospace",fontWeight:800,fontSize:10,color:cc.numColor,marginBottom:4}}>{tKey}13</div>
+        <div style={{fontFamily:"Outfit,sans-serif",fontSize:11,color:cc.nameColor,fontWeight:700,marginBottom:6}}>11</div>
+        <Counter n={13}/>
+      </div>
+    );
+  };
+
+  // Layout: albüm sayfası grid
+  // Sol panel: 1,2 | 3,4,5,6 | 7,8,9,10
+  return(
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",zIndex:600,display:"flex",alignItems:"center",justifyContent:"center",padding:16,backdropFilter:"blur(6px)"}}
+      onClick={onClose}>
+      <div onClick={e=>e.stopPropagation()} style={{
+        background:th.bg,borderRadius:20,width:"100%",maxWidth:760,maxHeight:"95vh",
+        display:"flex",flexDirection:"column",boxShadow:"0 32px 80px rgba(0,0,0,0.5)",
+        border:`1px solid ${th.border}`,overflow:"hidden",
+      }}>
+        {/* Header */}
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 18px",borderBottom:`1px solid ${th.border}`,background:th.card,flexShrink:0}}>
+          <div style={{display:"flex",alignItems:"center",gap:10}}>
+            <span style={{fontSize:28}}>{data.flag}</span>
+            <div>
+              <div style={{fontFamily:"Outfit,sans-serif",fontWeight:900,fontSize:17,color:th.text,letterSpacing:-0.3}}>{tKey} — {t.names[tKey]}</div>
+              <div style={{fontFamily:"Outfit,sans-serif",fontSize:11,color:th.textMuted,marginTop:1}}>
+                {stickers.filter(s=>(col[s]||0)>=1).length} / {stickers.length} — {Math.round(stickers.filter(s=>(col[s]||0)>=1).length/stickers.length*100)}%
+              </div>
+            </div>
+          </div>
+          <button onClick={onClose} style={{width:32,height:32,borderRadius:10,border:`1.5px solid ${th.borderMid}`,background:th.bg,cursor:"pointer",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center",color:th.textSub,fontWeight:300}}>×</button>
+        </div>
+
+        {/* Album grid */}
+        <div style={{overflowY:"auto",padding:"16px 18px",flex:1}}>
+          <div style={{display:"flex",gap:12}}>
+
+            {/* LEFT PAGE — 4 col × 3 row grid */}
+            <div style={{flex:1,display:"grid",gridTemplateColumns:"repeat(4,1fr)",gridAutoRows:"1fr",gap:6,alignItems:"stretch"}}>
+              {/* Row 1: col 1-2 boş, col 3=1, col 4=2 */}
+              <div style={{gridColumn:"1"}}/><div style={{gridColumn:"2"}}/>
+              <div style={{gridColumn:"3"}}><VCard n={1}/></div>
+              <div style={{gridColumn:"4"}}><VCard n={2}/></div>
+              {/* Row 2: 3 4 5 6 */}
+              <VCard n={3}/><VCard n={4}/><VCard n={5}/><VCard n={6}/>
+              {/* Row 3: 7 8 9 10 */}
+              <VCard n={7}/><VCard n={8}/><VCard n={9}/><VCard n={10}/>
+            </div>
+
+            {/* Divider */}
+            <div style={{width:1,background:th.border,flexShrink:0,alignSelf:"stretch"}}/>
+
+            {/* RIGHT PAGE — 4 col × 3 row grid */}
+            <div style={{flex:1,display:"grid",gridTemplateColumns:"repeat(4,1fr)",gridAutoRows:"1fr",gap:6,alignItems:"stretch"}}>
+              {/* Row 1: col 1=11, col 2=12, col 3-4=13 wide */}
+              <VCard n={11}/>
+              <VCard n={12}/>
+              <div style={{gridColumn:"span 2"}}><WCard n={13}/></div>
+              {/* Row 2: 14 15 16 17 */}
+              <VCard n={14}/><VCard n={15}/><VCard n={16}/><VCard n={17}/>
+              {/* Row 3: col 1 boş, col 2=18, col 3=19, col 4=20 */}
+              <div style={{gridColumn:"1"}}/>
+              <VCard n={18}/><VCard n={19}/><VCard n={20}/>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -645,12 +842,12 @@ function SectionMenu({tKey,data,col,onToggle,t,onClose}){
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20}}>
           <span style={{fontSize:28}}>{data.flag}</span>
           <div>
-            <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:16,color:th.text}}>{tKey}</div>
-            <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:th.textMuted}}>{t.names[tKey]}</div>
+            <div style={{fontFamily:"Outfit,sans-serif",fontWeight:800,fontSize:16,color:th.text}}>{tKey}</div>
+            <div style={{fontFamily:"Outfit,sans-serif",fontSize:11,color:th.textMuted}}>{t.names[tKey]}</div>
           </div>
         </div>
-        <button onClick={completeAll} style={{width:"100%",padding:"13px 0",borderRadius:12,border:"none",background:"#22C55E",color:"#fff",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:14,cursor:"pointer",marginBottom:10}}>✓ {t.completeSection}</button>
-        <button onClick={resetAll} style={{width:"100%",padding:"13px 0",borderRadius:12,border:"1.5px solid #FEE2E2",background:"transparent",color:"#EF4444",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:14,cursor:"pointer"}}>↺ {t.resetSection}</button>
+        <button onClick={completeAll} style={{width:"100%",padding:"13px 0",borderRadius:12,border:"none",background:"#22C55E",color:"#fff",fontFamily:"Outfit,sans-serif",fontWeight:700,fontSize:14,cursor:"pointer",marginBottom:10}}>✓ {t.completeSection}</button>
+        <button onClick={resetAll} style={{width:"100%",padding:"13px 0",borderRadius:12,border:"1.5px solid #FEE2E2",background:"transparent",color:"#EF4444",fontFamily:"Outfit,sans-serif",fontWeight:700,fontSize:14,cursor:"pointer"}}>↺ {t.resetSection}</button>
       </div>
     </div>
   );
@@ -660,6 +857,7 @@ function SectionMenu({tKey,data,col,onToggle,t,onClose}){
 function TeamCard({tKey,data,col,onToggle,filter,t,readonly}){
   const th=useTheme();
   const [menuOpen,setMenuOpen]=useState(false);
+  const [popupOpen,setPopupOpen]=useState(false);
   const stickers=data.stickers;
   const visible=filter==="all"?stickers:filter==="missing"?stickers.filter(s=>!(col[s])):stickers.filter(s=>(col[s]||0)>=2);
   if(!visible.length)return null;
@@ -669,7 +867,9 @@ function TeamCard({tKey,data,col,onToggle,filter,t,readonly}){
   const handleToggle=(id,forceVal)=>{if(forceVal!==undefined){onToggle(id,forceVal);return;}onToggle(id);};
   return(
     <>
-      <div style={{background:th.card,borderRadius:16,overflow:"hidden",boxShadow:`0 1px 3px ${th.shadow},0 4px 16px ${th.shadow}`,border:`1px solid ${th.border}`,transition:"box-shadow 0.2s"}}
+      <div
+        style={{background:th.card,borderRadius:16,overflow:"hidden",boxShadow:`0 1px 3px ${th.shadow},0 4px 16px ${th.shadow}`,border:`1px solid ${th.border}`,transition:"box-shadow 0.2s",cursor:"pointer"}}
+        onClick={()=>setPopupOpen(true)}
         onMouseEnter={e=>e.currentTarget.style.boxShadow=`0 4px 20px ${th.shadowMid}`}
         onMouseLeave={e=>e.currentTarget.style.boxShadow=`0 1px 3px ${th.shadow},0 4px 16px ${th.shadow}`}>
         <div style={{height:4,background:done?"#22C55E":data.color,transition:"background 0.3s"}}/>
@@ -678,27 +878,28 @@ function TeamCard({tKey,data,col,onToggle,filter,t,readonly}){
             <div style={{display:"flex",alignItems:"center",gap:8}}>
               <span style={{fontSize:22,lineHeight:1}}>{data.flag}</span>
               <div>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:14,color:th.text,letterSpacing:-0.3}}>{tKey}</div>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:th.textMuted,marginTop:1}}>{t.names[tKey]}</div>
+                <div style={{fontFamily:"Outfit,sans-serif",fontWeight:800,fontSize:14,color:th.text,letterSpacing:-0.3}}>{tKey}</div>
+                <div style={{fontFamily:"Outfit,sans-serif",fontSize:11,color:th.textMuted,marginTop:1}}>{t.names[tKey]}</div>
               </div>
             </div>
             <div style={{display:"flex",alignItems:"center",gap:8}}>
               <div style={{textAlign:"right"}}>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:15,color:done?"#22C55E":th.text}}>{pct}<span style={{fontSize:10,fontWeight:600,color:th.textMuted}}>%</span></div>
-                <div style={{fontFamily:"'DM Mono',monospace",fontSize:9,color:th.textFaint}}>{have}/{stickers.length}</div>
+                <div style={{fontFamily:"Outfit,sans-serif",fontWeight:800,fontSize:15,color:done?"#22C55E":th.text}}>{pct}<span style={{fontSize:10,fontWeight:600,color:th.textMuted}}>%</span></div>
+                <div style={{fontFamily:"DM Mono,monospace",fontSize:9,color:th.textFaint}}>{have}/{stickers.length}</div>
               </div>
-              {!readonly&&<button onClick={()=>setMenuOpen(true)} style={{width:28,height:28,borderRadius:8,border:`1.5px solid ${th.borderMid}`,background:th.bg,cursor:"pointer",fontSize:14,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,color:th.textSub}}>⋯</button>}
+              {!readonly&&<button onClick={e=>{e.stopPropagation();setMenuOpen(true);}} style={{width:28,height:28,borderRadius:8,border:`1.5px solid ${th.borderMid}`,background:th.bg,cursor:"pointer",fontSize:14,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,color:th.textSub}}>⋯</button>}
             </div>
           </div>
           <div style={{height:4,background:th.progressBg,borderRadius:99,marginBottom:12,overflow:"hidden"}}>
             <div style={{height:"100%",width:`${pct}%`,background:done?"#22C55E":data.color,borderRadius:99,transition:"width 0.4s ease"}}/>
           </div>
-          <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
+          <div style={{display:"flex",flexWrap:"wrap",gap:5}} onClick={e=>e.stopPropagation()}>
             {visible.map(s=><Chip key={s} id={s} state={col[s]||0} onToggle={handleToggle} readonly={readonly}/>)}
           </div>
         </div>
       </div>
       {menuOpen&&<SectionMenu tKey={tKey} data={data} col={col} onToggle={handleToggle} t={t} onClose={()=>setMenuOpen(false)}/>}
+      {popupOpen&&<AlbumPagePopup tKey={tKey} data={data} col={col} onToggle={handleToggle} t={t} onClose={()=>setPopupOpen(false)} readonly={readonly}/>}
     </>
   );
 }
@@ -717,21 +918,261 @@ function Modal({onClose,children}){
 }
 function ModalTitle({children}){
   const th=useTheme();
-  return(<div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:20,color:th.text,marginBottom:18,letterSpacing:-0.5}}>{children}</div>);
+  return(<div style={{fontFamily:"Outfit,sans-serif",fontWeight:800,fontSize:20,color:th.text,marginBottom:18,letterSpacing:-0.5}}>{children}</div>);
 }
 
 // ─── SHARE MODAL ─────────────────────────────────────────────────────────────
 function ShareModal({col,t,onClose}){
   const th=useTheme();
   const [copied,setCopied]=useState(false);
+  const [userName,setUserName]=useState("");
+  const [generating,setGenerating]=useState(false);
   const encoded=useMemo(()=>encode(col),[col]);
   const url=`https://mystickerfolio.com/#share=${encoded}`;
   const copy=()=>{navigator.clipboard.writeText(url);setCopied(true);setTimeout(()=>setCopied(false),2500);};
+
+  const generateImage=async()=>{
+    setGenerating(true);
+    try{
+      // Build missing and spare lists grouped by team
+      const missing={}, spare={};
+      Object.entries(TEAMS).forEach(([tKey,data])=>{
+        data.stickers.forEach(s=>{
+          const v=col[s]||0;
+          if(v===0){if(!missing[tKey])missing[tKey]=[];missing[tKey].push(s);}
+          if(v>=2){if(!spare[tKey])spare[tKey]=[];spare[tKey].push(s);}
+        });
+      });
+
+      const missingTeams=Object.entries(missing).filter(([,arr])=>arr.length>0);
+      const spareTeams=Object.entries(spare).filter(([,arr])=>arr.length>0);
+      const stats=getStats(col);
+
+      // Canvas setup
+      const W=1080, PADDING=40, COL_GAP=24;
+      const CHIP_W=52, CHIP_H=22, CHIP_GAP=4;
+      const TEAM_ROW_H=28;
+      const CHIPS_PER_ROW=Math.floor((W/2-PADDING*1.5-COL_GAP/2-8)/( CHIP_W+CHIP_GAP));
+
+      // Calculate total height needed
+      const calcColHeight=(teams)=>{
+        let h=0;
+        teams.forEach(([,arr])=>{
+          const rows=Math.ceil(arr.length/CHIPS_PER_ROW);
+          h+=TEAM_ROW_H+rows*(CHIP_H+CHIP_GAP)+8;
+        });
+        return h;
+      };
+
+      const missingH=calcColHeight(missingTeams);
+      const spareH=calcColHeight(spareTeams);
+      const contentH=Math.max(missingH,spareH);
+      const HEADER_H=140, FOOTER_H=80;
+      const H=HEADER_H+contentH+FOOTER_H+PADDING*2;
+
+      const canvas=document.createElement("canvas");
+      const SCALE=2;
+      canvas.width=W*SCALE;
+      canvas.height=H*SCALE;
+      const ctx=canvas.getContext("2d");
+      ctx.scale(SCALE,SCALE);
+
+      // Background
+      ctx.fillStyle="#0F172A";
+      ctx.fillRect(0,0,W,H);
+
+      // Gradient top bar
+      const grad=ctx.createLinearGradient(0,0,W,0);
+      grad.addColorStop(0,"#E63946");grad.addColorStop(0.25,"#F77F00");
+      grad.addColorStop(0.5,"#FCBF49");grad.addColorStop(0.75,"#2DC653");grad.addColorStop(1,"#4361EE");
+      ctx.fillStyle=grad;ctx.fillRect(0,0,W,5);
+
+      // Logo
+      await new Promise((res)=>{
+        const img=new Image();
+        img.onload=()=>{ctx.drawImage(img,PADDING,16,72,72);res();};
+        img.onerror=res;
+        img.src="/logo.png";
+      });
+
+      // Header text
+      ctx.fillStyle="#F1F5F9";
+      ctx.font="bold 28px Outfit,sans-serif";
+      ctx.fillText("MyStickerFolio",PADDING+84,44);
+      ctx.fillStyle="#94A3B8";
+      ctx.font="14px Outfit,sans-serif";
+      ctx.fillText("FIFA World Cup 2026 · Panini Sticker Collection",PADDING+84,66);
+
+      if(userName.trim()){
+        ctx.fillStyle="#6366F1";
+        ctx.font="bold 13px Outfit,sans-serif";
+        ctx.fillText(`Koleksiyon sahibi: ${userName.trim()}`,PADDING+84,88);
+      }
+
+      // Stats bar
+      const statY=100;
+      const statItems=[
+        {label:"Toplam",val:stats.total,color:"#6366F1"},
+        {label:"Elimde",val:stats.have,color:"#22C55E"},
+        {label:"Eksik",val:stats.missing,color:"#EF4444"},
+        {label:"Fazla",val:stats.spareCount,color:"#F59E0B"},
+        {label:"Tamamlanma",val:`%${Math.round(stats.have/stats.total*100)}`,color:"#06B6D4"},
+      ];
+      let sx=PADDING+84;
+      statItems.forEach(({label,val,color})=>{
+        ctx.fillStyle="#1E293B";
+        roundRect(ctx,sx,statY,100,30,6);ctx.fill();
+        ctx.fillStyle=color;ctx.font="bold 14px DM Mono,monospace";
+        ctx.fillText(String(val),sx+8,statY+19);
+        ctx.fillStyle="#64748B";ctx.font="10px Outfit,sans-serif";
+        ctx.fillText(label,sx+8,statY+29);
+        sx+=108;
+      });
+
+      // Column headers
+      const col1X=PADDING, col2X=W/2+COL_GAP/2;
+      const colW=W/2-PADDING-COL_GAP/2;
+      const contentY=HEADER_H+PADDING;
+
+      // Missing header
+      ctx.fillStyle="#EF4444";
+      ctx.font="bold 16px Outfit,sans-serif";
+      ctx.fillText(`❌ Eksiklerim (${stats.missing})`,col1X,contentY-8);
+      // Spare header
+      ctx.fillStyle="#F59E0B";
+      ctx.font="bold 16px Outfit,sans-serif";
+      ctx.fillText(`⭐ Fazlalarım (${stats.spareCount})`,col2X,contentY-8);
+
+      // Draw separator line
+      ctx.strokeStyle="#334155";ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(W/2,contentY-20);ctx.lineTo(W/2,contentY+contentH+10);ctx.stroke();
+
+      // Draw team rows function
+      const drawTeams=(teams,startX,startY,chipColor,chipBg)=>{
+        let y=startY;
+        teams.forEach(([tKey,arr])=>{
+          const data=TEAMS[tKey];
+          // Team row
+          ctx.fillStyle="#1E293B";
+          ctx.fillRect(startX,y,colW,TEAM_ROW_H-2);
+          // Flag emoji
+          ctx.font="14px serif";
+          ctx.fillText(data.flag||"",startX+4,y+18);
+          // Team name
+          ctx.fillStyle="#94A3B8";
+          ctx.font="bold 11px Outfit,sans-serif";
+          ctx.fillText(tKey,startX+26,y+18);
+          // Count badge
+          const countTxt=`${arr.length}`;
+          const countW=ctx.measureText(countTxt).width+8;
+          ctx.fillStyle=chipBg;
+          roundRect(ctx,startX+colW-countW-4,y+4,countW,TEAM_ROW_H-10,4);ctx.fill();
+          ctx.fillStyle=chipColor;ctx.font="bold 10px DM Mono,monospace";
+          ctx.fillText(countTxt,startX+colW-countW,y+16);
+          y+=TEAM_ROW_H;
+          // Chips
+          let cx=startX+4,chipRow=0;
+          arr.forEach((s,idx)=>{
+            const label=s.replace(tKey,"");
+            ctx.fillStyle=chipBg;
+            roundRect(ctx,cx,y,CHIP_W,CHIP_H,4);ctx.fill();
+            ctx.strokeStyle=chipColor;ctx.lineWidth=1;
+            roundRect(ctx,cx,y,CHIP_W,CHIP_H,4);ctx.stroke();
+            ctx.fillStyle=chipColor;ctx.font="bold 9px DM Mono,monospace";
+            const tw=ctx.measureText(label).width;
+            ctx.fillText(label,cx+(CHIP_W-tw)/2,y+14);
+            cx+=CHIP_W+CHIP_GAP;
+            if((idx+1)%CHIPS_PER_ROW===0){cx=startX+4;y+=CHIP_H+CHIP_GAP;}
+          });
+          if(arr.length%CHIPS_PER_ROW!==0)y+=CHIP_H+CHIP_GAP;
+          y+=8;
+        });
+      };
+
+      drawTeams(missingTeams,col1X,contentY,"#EF4444","#2d0a0a");
+      drawTeams(spareTeams,col2X,contentY,"#F59E0B","#422006");
+
+      // Footer
+      const footerY=H-FOOTER_H;
+      ctx.fillStyle="#1E293B";
+      ctx.fillRect(0,footerY,W,FOOTER_H);
+      ctx.fillStyle="#334155";ctx.fillRect(0,footerY,W,1);
+
+      // Footer logo small
+      await new Promise((res)=>{
+        const img=new Image();
+        img.onload=()=>{ctx.drawImage(img,PADDING,footerY+10,48,48);res();};
+        img.onerror=res;
+        img.src="/logo.png";
+      });
+      ctx.fillStyle="#94A3B8";ctx.font="bold 14px Outfit,sans-serif";
+      ctx.fillText("mystickerfolio.com",PADDING+60,footerY+28);
+      ctx.fillStyle="#475569";ctx.font="11px Outfit,sans-serif";
+      ctx.fillText("Ücretsiz Panini FIFA WC 2026 Sticker Takip Uygulaması",PADDING+60,footerY+46);
+
+      // Date
+      const dateStr=new Date().toLocaleDateString("tr-TR",{day:"2-digit",month:"long",year:"numeric"});
+      ctx.fillStyle="#475569";ctx.font="11px Outfit,sans-serif";
+      const dateW=ctx.measureText(dateStr).width;
+      ctx.fillText(dateStr,W-PADDING-dateW,footerY+35);
+
+      // Convert to blob
+      const blob=await new Promise(res=>canvas.toBlob(res,"image/png",1));
+      const file=new File([blob],"mystickerfolio.png",{type:"image/png"});
+
+      // Try Web Share API first (mobile)
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:"MyStickerFolio - Sticker Koleksiyonum",text:"mystickerfolio.com"});
+      } else {
+        // Fallback: download
+        const a=document.createElement("a");
+        a.href=URL.createObjectURL(blob);
+        a.download=`mystickerfolio-${new Date().toISOString().slice(0,10)}.png`;
+        a.click();
+      }
+    }catch(e){console.error(e);}
+    setGenerating(false);
+  };
+
+  // Helper: rounded rect
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+  }
+
   return(
     <Modal onClose={onClose}>
-      <ModalTitle>🔗 {t.shareTitle}</ModalTitle>
-      <div style={{background:th.bg,borderRadius:10,padding:"10px 14px",fontFamily:"'DM Mono',monospace",fontSize:10,wordBreak:"break-all",color:th.textSub,marginBottom:16,lineHeight:1.6,maxHeight:80,overflow:"auto",border:`1px solid ${th.border}`}}>{url}</div>
-      <PrimaryBtn onClick={copy} active={copied}>{copied?`✓ ${t.copied}`:`📋 ${t.copyLink}`}</PrimaryBtn>
+      <ModalTitle>📤 {t.shareTitle}</ModalTitle>
+
+      {/* Link share */}
+      <div style={{marginBottom:16}}>
+        <div style={{fontFamily:"Outfit,sans-serif",fontSize:12,color:th.textMuted,marginBottom:6,fontWeight:600}}>🔗 Koleksiyon Linki</div>
+        <div style={{background:th.bg,borderRadius:10,padding:"10px 14px",fontFamily:"DM Mono,monospace",fontSize:10,wordBreak:"break-all",color:th.textSub,marginBottom:8,lineHeight:1.6,maxHeight:60,overflow:"auto",border:`1px solid ${th.border}`}}>{url}</div>
+        <PrimaryBtn onClick={copy} active={copied}>{copied?`✓ ${t.copied}`:`📋 ${t.copyLink}`}</PrimaryBtn>
+      </div>
+
+      {/* Divider */}
+      <div style={{height:1,background:th.border,margin:"16px 0"}}/>
+
+      {/* Image share */}
+      <div>
+        <div style={{fontFamily:"Outfit,sans-serif",fontSize:12,color:th.textMuted,marginBottom:10,fontWeight:600}}>🖼️ Görsel Paylaş (Eksikler + Fazlalar)</div>
+        <input
+          value={userName} onChange={e=>setUserName(e.target.value)}
+          placeholder="Koleksiyon sahibi adı (opsiyonel)"
+          style={{width:"100%",padding:"10px 14px",borderRadius:10,border:`1.5px solid ${th.borderMid}`,fontFamily:"Outfit,sans-serif",fontSize:13,outline:"none",boxSizing:"border-box",marginBottom:12,background:th.bg,color:th.text}}
+          onFocus={e=>e.target.style.borderColor="#6366F1"}
+          onBlur={e=>e.target.style.borderColor=th.borderMid}
+        />
+        <PrimaryBtn onClick={generateImage} style={{background:"#6366F1"}}>
+          {generating?"⏳ Oluşturuluyor...":"🖼️ Görsel Oluştur ve Paylaş"}
+        </PrimaryBtn>
+        <div style={{fontFamily:"Outfit,sans-serif",fontSize:11,color:th.textFaint,marginTop:8,textAlign:"center"}}>
+          Mobilde paylaşım menüsü açılır · Masaüstünde indirilir
+        </div>
+      </div>
     </Modal>
   );
 }
@@ -755,13 +1196,13 @@ function TradeModal({col,t,onClose}){
   return(
     <Modal onClose={onClose}>
       <ModalTitle>🔄 {t.tradeTitle}</ModalTitle>
-      <p style={{fontFamily:"'Outfit',sans-serif",fontSize:13,color:th.textSub,marginBottom:14,marginTop:-10}}>{t.tradeSub}</p>
+      <p style={{fontFamily:"Outfit,sans-serif",fontSize:13,color:th.textSub,marginBottom:14,marginTop:-10}}>{t.tradeSub}</p>
       <input value={url} onChange={e=>setUrl(e.target.value)} placeholder={t.tradePlaceholder}
-        style={{width:"100%",padding:"11px 14px",borderRadius:10,border:`1.5px solid ${th.borderMid}`,fontFamily:"'Outfit',sans-serif",fontSize:13,outline:"none",boxSizing:"border-box",marginBottom:12,color:th.text,background:th.bg}}
+        style={{width:"100%",padding:"11px 14px",borderRadius:10,border:`1.5px solid ${th.borderMid}`,fontFamily:"Outfit,sans-serif",fontSize:13,outline:"none",boxSizing:"border-box",marginBottom:12,color:th.text,background:th.bg}}
         onFocus={e=>e.target.style.borderColor="#6366F1"} onBlur={e=>e.target.style.borderColor=th.borderMid}
       />
       <PrimaryBtn onClick={analyze} style={{marginBottom:16}}>{t.tradeBtn}</PrimaryBtn>
-      {result?.err&&<p style={{color:"#EF4444",fontSize:13,fontFamily:"'Outfit',sans-serif"}}>{t.tradeInvalid}</p>}
+      {result?.err&&<p style={{color:"#EF4444",fontSize:13,fontFamily:"Outfit,sans-serif"}}>{t.tradeInvalid}</p>}
       {result&&!result.err&&(
         <div style={{display:"flex",flexDirection:"column",gap:12,marginTop:4}}>
           {[
@@ -769,11 +1210,11 @@ function TradeModal({col,t,onClose}){
             {title:t.tradeGet,items:result.get,color:"#6366F1",sub:t.tradeGetSub(result.get.length)},
           ].map(({title,items,color,sub})=>(
             <div key={title} style={{background:th.bg,borderRadius:12,padding:14,border:`1px solid ${th.border}`}}>
-              <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:14,color,marginBottom:2}}>{title}</div>
-              <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:th.textMuted,marginBottom:items.length?10:0}}>{sub}</div>
-              {items.length===0?<div style={{fontSize:12,color:th.textFaint,fontFamily:"'Outfit',sans-serif"}}>{t.tradeNone}</div>:
+              <div style={{fontFamily:"Outfit,sans-serif",fontWeight:700,fontSize:14,color,marginBottom:2}}>{title}</div>
+              <div style={{fontFamily:"Outfit,sans-serif",fontSize:11,color:th.textMuted,marginBottom:items.length?10:0}}>{sub}</div>
+              {items.length===0?<div style={{fontSize:12,color:th.textFaint,fontFamily:"Outfit,sans-serif"}}>{t.tradeNone}</div>:
                 <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
-                  {items.map(s=><span key={s} style={{background:color,color:"#fff",borderRadius:6,fontSize:10,padding:"3px 7px",fontFamily:"'DM Mono',monospace",fontWeight:500}}>{s}</span>)}
+                  {items.map(s=><span key={s} style={{background:color,color:"#fff",borderRadius:6,fontSize:10,padding:"3px 7px",fontFamily:"DM Mono,monospace",fontWeight:500}}>{s}</span>)}
                 </div>}
             </div>
           ))}
@@ -809,7 +1250,7 @@ function OTPInput({boxes,setBoxes,refs,isTwoLetter}){
   const boxStyle=(i,skip=false)=>({
     width:skip?0:56,height:68,padding:skip?"0":"0 4px",overflow:"hidden",opacity:skip?0:1,
     border:skip?"none":`2px solid ${boxes[i]?"#6366F1":th.borderMid}`,borderRadius:12,
-    fontFamily:"'DM Mono',monospace",fontWeight:800,fontSize:24,textAlign:"center",color:th.text,
+    fontFamily:"DM Mono,monospace",fontWeight:800,fontSize:24,textAlign:"center",color:th.text,
     background:boxes[i]?th.inputBgFocus:th.inputBg,outline:"none",cursor:"text",transition:"all 0.15s",caretColor:"transparent",WebkitAppearance:"none",
   });
   return(
@@ -824,7 +1265,7 @@ function OTPInput({boxes,setBoxes,refs,isTwoLetter}){
             style={boxStyle(i,skip)}/>
         );})}
       </div>
-      <div style={{fontFamily:"'DM Mono',monospace",fontWeight:700,fontSize:20,color:th.textFaint,margin:"0 2px"}}>·</div>
+      <div style={{fontFamily:"DM Mono,monospace",fontWeight:700,fontSize:20,color:th.textFaint,margin:"0 2px"}}>·</div>
       <div style={{display:"flex",gap:6}}>
         {[3,4].map(i=>(
           <input key={i} ref={refs[i]} value={boxes[i]} type="number" inputMode="numeric"
@@ -865,11 +1306,11 @@ function TeamInfoBar({tKey,teamData,stickerKey,col,t,stateCfg,stateOf}){
     <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,padding:"10px 14px",background:th.card,borderRadius:12,border:`1px solid ${th.border}`}}>
       <span style={{fontSize:24}}>{teamData.flag}</span>
       <div>
-        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:15,color:th.text}}>{tKey}</div>
-        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:th.textMuted}}>{t.names[tKey]}</div>
+        <div style={{fontFamily:"Outfit,sans-serif",fontWeight:800,fontSize:15,color:th.text}}>{tKey}</div>
+        <div style={{fontFamily:"Outfit,sans-serif",fontSize:11,color:th.textMuted}}>{t.names[tKey]}</div>
       </div>
       {stickerKey&&(()=>{const v=stateOf(stickerKey);const cfg=stateCfg(v);return(
-        <div style={{marginLeft:"auto",background:cfg.bg,border:`1.5px solid ${cfg.border}`,borderRadius:8,padding:"4px 12px",fontFamily:"'Outfit',sans-serif",fontSize:12,fontWeight:700,color:cfg.text}}>
+        <div style={{marginLeft:"auto",background:cfg.bg,border:`1.5px solid ${cfg.border}`,borderRadius:8,padding:"4px 12px",fontFamily:"Outfit,sans-serif",fontSize:12,fontWeight:700,color:cfg.text}}>
           {cfg.label}{v>=2?` ×${v-1}`:""}
         </div>
       );})()}
@@ -891,7 +1332,7 @@ function QuickSearchPage({col,onToggle,t}){
   useEffect(()=>{if(subTab==="search")setTimeout(()=>searchOTP.refs[0].current?.focus(),100);else setTimeout(()=>addOTP.refs[0].current?.focus(),100);},[subTab]);
   const ResetBtn=({otp})=>(
     <div style={{display:"flex",justifyContent:"center",marginBottom:20}}>
-      <button onClick={()=>otp.reset()} style={{padding:"8px 20px",borderRadius:10,border:`2px solid ${th.borderMid}`,background:th.card,cursor:"pointer",fontSize:13,fontFamily:"'Outfit',sans-serif",fontWeight:600,color:th.textSub,transition:"all 0.15s"}}
+      <button onClick={()=>otp.reset()} style={{padding:"8px 20px",borderRadius:10,border:`2px solid ${th.borderMid}`,background:th.card,cursor:"pointer",fontSize:13,fontFamily:"Outfit,sans-serif",fontWeight:600,color:th.textSub,transition:"all 0.15s"}}
         onMouseEnter={e=>{e.currentTarget.style.borderColor="#EF4444";e.currentTarget.style.color="#EF4444";}}
         onMouseLeave={e=>{e.currentTarget.style.borderColor=th.borderMid;e.currentTarget.style.color=th.textSub;}}>↺ {t.quickReset}</button>
     </div>
@@ -899,26 +1340,26 @@ function QuickSearchPage({col,onToggle,t}){
   return(
     <div style={{maxWidth:600,margin:"0 auto",padding:"20px 16px"}}>
       <div style={{marginBottom:20}}>
-        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:th.text,letterSpacing:-0.5}}>⚡ {t.navSearch}</div>
+        <div style={{fontFamily:"Outfit,sans-serif",fontWeight:900,fontSize:22,color:th.text,letterSpacing:-0.5}}>⚡ {t.navSearch}</div>
       </div>
       <div style={{display:"flex",background:th.tabBg,borderRadius:12,padding:4,gap:3,marginBottom:24}}>
         {[{id:"search",label:t.quickSearchTab},{id:"add",label:t.quickAddTab}].map(({id,label})=>(
-          <button key={id} onClick={()=>setSubTab(id)} style={{flex:1,padding:"10px 0",borderRadius:9,border:"none",cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:14,background:subTab===id?th.toggleActive:"transparent",color:subTab===id?th.toggleActiveText:th.tabInactiveText,boxShadow:subTab===id?"0 1px 4px rgba(0,0,0,0.12)":"none",transition:"all 0.15s"}}>{label}</button>
+          <button key={id} onClick={()=>setSubTab(id)} style={{flex:1,padding:"10px 0",borderRadius:9,border:"none",cursor:"pointer",fontFamily:"Outfit,sans-serif",fontWeight:700,fontSize:14,background:subTab===id?th.toggleActive:"transparent",color:subTab===id?th.toggleActiveText:th.tabInactiveText,boxShadow:subTab===id?"0 1px 4px rgba(0,0,0,0.12)":"none",transition:"all 0.15s"}}>{label}</button>
         ))}
       </div>
       {subTab==="search"&&(
         <div>
-          <div style={{fontFamily:"'Outfit',sans-serif",fontSize:12,color:th.textMuted,marginBottom:16,textAlign:"center"}}>{t.quickSearchHint}</div>
+          <div style={{fontFamily:"Outfit,sans-serif",fontSize:12,color:th.textMuted,marginBottom:16,textAlign:"center"}}>{t.quickSearchHint}</div>
           <div style={{marginBottom:20}}><OTPInput boxes={searchOTP.boxes} setBoxes={searchOTP.setBoxes} refs={searchOTP.refs} isTwoLetter={searchOTP.isTwoLetter}/></div>
           <ResetBtn otp={searchOTP}/>
           <TeamInfoBar tKey={searchOTP.tKey} teamData={searchOTP.teamData} stickerKey={searchOTP.stickerKey} col={col} t={t} stateCfg={stateCfg} stateOf={stateOf}/>
-          {searchOTP.boxes[0]&&!searchOTP.tKey&&<div style={{textAlign:"center",padding:32,color:th.textFaint,fontFamily:"'Outfit',sans-serif",fontSize:15,fontWeight:600}}>{t.quickNotFound}</div>}
+          {searchOTP.boxes[0]&&!searchOTP.tKey&&<div style={{textAlign:"center",padding:32,color:th.textFaint,fontFamily:"Outfit,sans-serif",fontSize:15,fontWeight:600}}>{t.quickNotFound}</div>}
           {searchOTP.tKey&&searchOTP.teamData&&!searchOTP.boxes[3]&&(
             <div>
-              <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:th.textMuted,marginBottom:10,fontWeight:600}}>{searchOTP.teamData.stickers.filter(s=>stateOf(s)>=1).length} / {searchOTP.teamData.stickers.length}</div>
+              <div style={{fontFamily:"Outfit,sans-serif",fontSize:11,color:th.textMuted,marginBottom:10,fontWeight:600}}>{searchOTP.teamData.stickers.filter(s=>stateOf(s)>=1).length} / {searchOTP.teamData.stickers.length}</div>
               <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
                 {searchOTP.teamData.stickers.map(s=>{const v=stateOf(s);const cfg=stateCfg(v);return(
-                  <div key={s} style={{background:cfg.bg,color:cfg.text,border:`1.5px solid ${cfg.border}`,borderRadius:8,fontSize:11,fontFamily:"'DM Mono',monospace",fontWeight:700,padding:"8px 6px",minWidth:46,textAlign:"center",position:"relative"}}>
+                  <div key={s} style={{background:cfg.bg,color:cfg.text,border:`1.5px solid ${cfg.border}`,borderRadius:8,fontSize:11,fontFamily:"DM Mono,monospace",fontWeight:700,padding:"8px 6px",minWidth:46,textAlign:"center",position:"relative"}}>
                     {s.replace(searchOTP.tKey,"")||s}
                     {v>=2&&<span style={{position:"absolute",top:-5,right:-5,background:"#F59E0B",color:"#fff",fontSize:8,fontWeight:800,borderRadius:99,padding:"1px 4px",lineHeight:1}}>{v-1}x</span>}
                   </div>
@@ -930,18 +1371,18 @@ function QuickSearchPage({col,onToggle,t}){
       )}
       {subTab==="add"&&(
         <div>
-          <div style={{fontFamily:"'Outfit',sans-serif",fontSize:12,color:th.textMuted,marginBottom:16,textAlign:"center"}}>{t.quickAddHint}</div>
+          <div style={{fontFamily:"Outfit,sans-serif",fontSize:12,color:th.textMuted,marginBottom:16,textAlign:"center"}}>{t.quickAddHint}</div>
           <div style={{marginBottom:20}}><OTPInput boxes={addOTP.boxes} setBoxes={addOTP.setBoxes} refs={addOTP.refs} isTwoLetter={addOTP.isTwoLetter}/></div>
           <ResetBtn otp={addOTP}/>
           <TeamInfoBar tKey={addOTP.tKey} teamData={addOTP.teamData} stickerKey={addOTP.stickerKey} col={col} t={t} stateCfg={stateCfg} stateOf={stateOf}/>
-          {addOTP.boxes[0]&&!addOTP.tKey&&<div style={{textAlign:"center",padding:32,color:th.textFaint,fontFamily:"'Outfit',sans-serif",fontSize:15,fontWeight:600}}>{t.quickNotFound}</div>}
+          {addOTP.boxes[0]&&!addOTP.tKey&&<div style={{textAlign:"center",padding:32,color:th.textFaint,fontFamily:"Outfit,sans-serif",fontSize:15,fontWeight:600}}>{t.quickNotFound}</div>}
           {addOTP.stickerKey&&addOTP.isComplete&&(()=>{const v=stateOf(addOTP.stickerKey);const cfg=stateCfg(v);return(
             <div style={{display:"flex",flexDirection:"column",gap:10}}>
               <div style={{padding:16,background:cfg.bg,borderRadius:14,border:`2px solid ${cfg.border}`,textAlign:"center"}}>
-                <div style={{fontFamily:"'DM Mono',monospace",fontWeight:800,fontSize:22,color:cfg.text,marginBottom:4}}>{addOTP.stickerKey}</div>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontSize:12,color:cfg.text,fontWeight:600}}>{cfg.label}{v>=2?` ×${v-1}`:""}</div>
+                <div style={{fontFamily:"DM Mono,monospace",fontWeight:800,fontSize:22,color:cfg.text,marginBottom:4}}>{addOTP.stickerKey}</div>
+                <div style={{fontFamily:"Outfit,sans-serif",fontSize:12,color:cfg.text,fontWeight:600}}>{cfg.label}{v>=2?` ×${v-1}`:""}</div>
               </div>
-              <button onClick={handleAdd} style={{width:"100%",padding:"16px 0",borderRadius:14,border:"none",background:th.btnPrimary,color:th.btnPrimaryText,fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:16,cursor:"pointer",transition:"opacity 0.15s"}}
+              <button onClick={handleAdd} style={{width:"100%",padding:"16px 0",borderRadius:14,border:"none",background:th.btnPrimary,color:th.btnPrimaryText,fontFamily:"Outfit,sans-serif",fontWeight:800,fontSize:16,cursor:"pointer",transition:"opacity 0.15s"}}
                 onMouseEnter={e=>e.currentTarget.style.opacity="0.85"} onMouseLeave={e=>e.currentTarget.style.opacity="1"}>
                 {v===0?`✓ ${t.quickAddBtn}`:v===1?`+1 ${t.quickAddSpare}`:`+1 ${t.quickAddSpare} (${v-1}x)`}
               </button>
@@ -951,8 +1392,8 @@ function QuickSearchPage({col,onToggle,t}){
             <div style={{marginTop:16,padding:"12px 16px",background:"#F0FDF4",borderRadius:12,border:"1px solid #BBF7D0",display:"flex",alignItems:"center",gap:10}}>
               <span style={{fontSize:18}}>✓</span>
               <div>
-                <div style={{fontFamily:"'DM Mono',monospace",fontWeight:700,fontSize:14,color:"#15803D"}}>{lastAdded}</div>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:"#4ADE80"}}>{t[`s${Math.min(stateOf(lastAdded),2)}`]}</div>
+                <div style={{fontFamily:"DM Mono,monospace",fontWeight:700,fontSize:14,color:"#15803D"}}>{lastAdded}</div>
+                <div style={{fontFamily:"Outfit,sans-serif",fontSize:11,color:"#4ADE80"}}>{t[`s${Math.min(stateOf(lastAdded),2)}`]}</div>
               </div>
             </div>
           )}
@@ -974,13 +1415,13 @@ function DuplicatesPage({col,onToggle,t}){
   return(
     <div style={{maxWidth:1240,margin:"0 auto",padding:"20px 20px"}}>
       <div style={{marginBottom:16}}>
-        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:th.text,letterSpacing:-0.5,marginBottom:2}}>🔁 {t.dupTitle}</div>
-        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:13,color:th.textMuted}}>{totalSpares} {t.dupTotal}</div>
+        <div style={{fontFamily:"Outfit,sans-serif",fontWeight:900,fontSize:22,color:th.text,letterSpacing:-0.5,marginBottom:2}}>🔁 {t.dupTitle}</div>
+        <div style={{fontFamily:"Outfit,sans-serif",fontSize:13,color:th.textMuted}}>{totalSpares} {t.dupTotal}</div>
       </div>
-      {totalSpares===0?<div style={{textAlign:"center",padding:80,color:th.textFaint,fontFamily:"'Outfit',sans-serif",fontSize:15,fontWeight:600}}>{t.dupNone}</div>:(
+      {totalSpares===0?<div style={{textAlign:"center",padding:80,color:th.textFaint,fontFamily:"Outfit,sans-serif",fontSize:15,fontWeight:600}}>{t.dupNone}</div>:(
         <>
           <input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.searchPlaceholder}
-            style={{width:"100%",padding:"10px 14px",borderRadius:10,border:`1.5px solid ${th.borderMid}`,fontFamily:"'Outfit',sans-serif",fontSize:13,outline:"none",marginBottom:14,boxSizing:"border-box",background:th.card,color:th.text}}
+            style={{width:"100%",padding:"10px 14px",borderRadius:10,border:`1.5px solid ${th.borderMid}`,fontFamily:"Outfit,sans-serif",fontSize:13,outline:"none",marginBottom:14,boxSizing:"border-box",background:th.card,color:th.text}}
             onFocus={e=>e.target.style.borderColor="#6366F1"} onBlur={e=>e.target.style.borderColor=th.borderMid}/>
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:12}}>
             {teams.map(([k,d])=>{
@@ -991,18 +1432,18 @@ function DuplicatesPage({col,onToggle,t}){
                     <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
                       <span style={{fontSize:20}}>{d.flag}</span>
                       <div>
-                        <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:800,fontSize:13,color:th.text}}>{k}</div>
-                        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:10,color:th.textMuted}}>{t.names[k]}</div>
+                        <div style={{fontFamily:"Outfit,sans-serif",fontWeight:800,fontSize:13,color:th.text}}>{k}</div>
+                        <div style={{fontFamily:"Outfit,sans-serif",fontSize:10,color:th.textMuted}}>{t.names[k]}</div>
                       </div>
-                      <div style={{marginLeft:"auto",background:th.chipSpare.bg,color:th.chipSpare.text,borderRadius:8,padding:"3px 10px",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:12}}>{dups.reduce((a,s)=>a+(col[s]-1),0)}x</div>
+                      <div style={{marginLeft:"auto",background:th.chipSpare.bg,color:th.chipSpare.text,borderRadius:8,padding:"3px 10px",fontFamily:"Outfit,sans-serif",fontWeight:700,fontSize:12}}>{dups.reduce((a,s)=>a+(col[s]-1),0)}x</div>
                     </div>
                     <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
                       {dups.map(s=>{const cnt=col[s]||0;return(
                         <div key={s} style={{display:"flex",alignItems:"center",gap:4,background:th.chipSpare.bg,borderRadius:8,padding:"4px 8px",border:`1.5px solid ${th.chipSpare.border}`}}>
-                          <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,fontWeight:700,color:th.chipSpare.text}}>{s}</span>
+                          <span style={{fontFamily:"DM Mono,monospace",fontSize:10,fontWeight:700,color:th.chipSpare.text}}>{s}</span>
                           <div style={{display:"flex",gap:2}}>
                             <button onClick={()=>onToggle(s,Math.max(1,cnt-1))} style={{width:18,height:18,borderRadius:5,border:`1px solid ${th.chipSpare.border}`,background:th.card,cursor:"pointer",fontSize:11,display:"flex",alignItems:"center",justifyContent:"center",color:th.chipSpare.text,fontWeight:700}}>−</button>
-                            <span style={{fontFamily:"'Outfit',sans-serif",fontSize:10,fontWeight:800,color:th.chipSpare.text,minWidth:16,textAlign:"center"}}>{cnt-1}x</span>
+                            <span style={{fontFamily:"Outfit,sans-serif",fontSize:10,fontWeight:800,color:th.chipSpare.text,minWidth:16,textAlign:"center"}}>{cnt-1}x</span>
                             <button onClick={()=>onToggle(s,cnt+1)} style={{width:18,height:18,borderRadius:5,border:`1px solid ${th.chipSpare.border}`,background:th.card,cursor:"pointer",fontSize:11,display:"flex",alignItems:"center",justifyContent:"center",color:th.chipSpare.text,fontWeight:700}}>+</button>
                           </div>
                         </div>
@@ -1025,11 +1466,11 @@ function FAQItem({q,a}){
   return(
     <div style={{borderRadius:12,border:`1px solid ${th.border}`,overflow:"hidden",marginBottom:8}}>
       <button onClick={()=>setOpen(o=>!o)} style={{width:"100%",padding:"14px 16px",background:th.card,border:"none",cursor:"pointer",display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,textAlign:"left"}}>
-        <span style={{fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,color:th.text,lineHeight:1.4}}>{q}</span>
+        <span style={{fontFamily:"Outfit,sans-serif",fontWeight:700,fontSize:13,color:th.text,lineHeight:1.4}}>{q}</span>
         <span style={{fontSize:16,color:th.textMuted,flexShrink:0,transition:"transform 0.2s",transform:open?"rotate(45deg)":"rotate(0deg)"}}>+</span>
       </button>
       {open&&<div style={{padding:"0 16px 14px",background:th.card,borderTop:`1px solid ${th.border}`}}>
-        <p style={{fontFamily:"'Outfit',sans-serif",fontSize:12,color:th.textSub,lineHeight:1.7,marginTop:12}}>{a}</p>
+        <p style={{fontFamily:"Outfit,sans-serif",fontSize:12,color:th.textSub,lineHeight:1.7,marginTop:12}}>{a}</p>
       </div>}
     </div>
   );
@@ -1040,11 +1481,11 @@ function SettingsPage({lang,setLang,col,setCol,t,fileRef,backup,restore,darkMode
   const th=useTheme();
   return(
     <div style={{maxWidth:600,margin:"0 auto",padding:"20px 20px"}}>
-      <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:th.text,letterSpacing:-0.5,marginBottom:20}}>⚙️ {t.settingsTitle}</div>
+      <div style={{fontFamily:"Outfit,sans-serif",fontWeight:900,fontSize:22,color:th.text,letterSpacing:-0.5,marginBottom:20}}>⚙️ {t.settingsTitle}</div>
 
       <SettingsSection title={darkMode?"Dark Mode":"Light Mode"}>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-          <span style={{fontFamily:"'Outfit',sans-serif",fontSize:13,color:th.textSub}}>{darkMode?t.darkModeOn:t.darkModeOff}</span>
+          <span style={{fontFamily:"Outfit,sans-serif",fontSize:13,color:th.textSub}}>{darkMode?t.darkModeOn:t.darkModeOff}</span>
           <button onClick={()=>setDarkMode(d=>!d)} style={{width:52,height:28,borderRadius:99,border:"none",cursor:"pointer",background:darkMode?"#6366F1":"#E2E8F0",position:"relative",transition:"background 0.2s",flexShrink:0}}>
             <div style={{position:"absolute",top:3,left:darkMode?26:3,width:22,height:22,borderRadius:99,background:"#fff",transition:"left 0.2s",boxShadow:"0 1px 4px rgba(0,0,0,0.2)"}}/>
           </button>
@@ -1064,11 +1505,11 @@ function SettingsPage({lang,setLang,col,setCol,t,fileRef,backup,restore,darkMode
       </SettingsSection>
 
       <SettingsSection title={t.settingsReset}>
-        <button onClick={()=>{if(window.confirm(t.resetConfirm))setCol({});}} style={{padding:"10px 20px",borderRadius:10,border:"1.5px solid #FEE2E2",background:"transparent",color:"#EF4444",fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,cursor:"pointer"}}>↺ {t.settingsReset}</button>
+        <button onClick={()=>{if(window.confirm(t.resetConfirm))setCol({});}} style={{padding:"10px 20px",borderRadius:10,border:"1.5px solid #FEE2E2",background:"transparent",color:"#EF4444",fontFamily:"Outfit,sans-serif",fontWeight:700,fontSize:13,cursor:"pointer"}}>↺ {t.settingsReset}</button>
       </SettingsSection>
 
       <SettingsSection title={t.settingsAbout}>
-        <div style={{fontFamily:"'Outfit',sans-serif",fontSize:13,color:th.textSub,lineHeight:1.8}}>
+        <div style={{fontFamily:"Outfit,sans-serif",fontSize:13,color:th.textSub,lineHeight:1.8}}>
           <div style={{fontWeight:800,color:th.text,fontSize:15,marginBottom:6}}>MyStickerFolio</div>
           <div style={{marginBottom:8}}>{t.aboutDesc}</div>
           <div style={{color:th.textMuted,fontSize:12,marginBottom:4}}>{t.aboutDev}</div>
@@ -1090,7 +1531,7 @@ function SettingsSection({title,children}){
   const th=useTheme();
   return(
     <div style={{background:th.card,borderRadius:14,padding:"16px 18px",marginBottom:12,border:`1px solid ${th.border}`}}>
-      <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:12,color:th.textMuted,letterSpacing:0.5,marginBottom:12,textTransform:"uppercase"}}>{title}</div>
+      <div style={{fontFamily:"Outfit,sans-serif",fontWeight:700,fontSize:12,color:th.textMuted,letterSpacing:0.5,marginBottom:12,textTransform:"uppercase"}}>{title}</div>
       {children}
     </div>
   );
@@ -1112,22 +1553,22 @@ function AlbumPage({col,onToggle,t,filter,setFilter,search,setSearch,readonly}){
       <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:16}}>
         {[{label:t.statTotal,val:stats.total,color:"#6366F1",bg:th.statTotalBg},{label:t.statHave,val:stats.have,color:"#22C55E",bg:th.statHaveBg},{label:t.statMissing,val:stats.missing,color:"#EF4444",bg:th.statMissingBg},{label:t.statSpare,val:stats.spareCount,color:"#F59E0B",bg:th.statSpareBg}].map(({label,val,color,bg})=>(
           <div key={label} style={{background:bg,borderRadius:14,padding:"14px 16px",textAlign:"center"}}>
-            <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:26,color,lineHeight:1}}>{val}</div>
-            <div style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color,opacity:0.8,marginTop:4,fontWeight:600}}>{label}</div>
+            <div style={{fontFamily:"Outfit,sans-serif",fontWeight:900,fontSize:26,color,lineHeight:1}}>{val}</div>
+            <div style={{fontFamily:"Outfit,sans-serif",fontSize:11,color,opacity:0.8,marginTop:4,fontWeight:600}}>{label}</div>
           </div>
         ))}
       </div>
       <div style={{background:th.card,borderRadius:14,padding:"14px 18px",marginBottom:16,border:`1px solid ${th.border}`}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:8}}>
-          <span style={{fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,color:th.textSub}}>{t.progress}</span>
-          <span style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:22,color:pct>80?"#22C55E":th.text}}>{pct}<span style={{fontSize:14,color:th.textMuted}}>%</span></span>
+          <span style={{fontFamily:"Outfit,sans-serif",fontWeight:700,fontSize:13,color:th.textSub}}>{t.progress}</span>
+          <span style={{fontFamily:"Outfit,sans-serif",fontWeight:900,fontSize:22,color:pct>80?"#22C55E":th.text}}>{pct}<span style={{fontSize:14,color:th.textMuted}}>%</span></span>
         </div>
         <div style={{height:8,background:th.progressBg,borderRadius:99,overflow:"hidden"}}>
           <div style={{height:"100%",width:`${pct}%`,borderRadius:99,transition:"width 0.6s ease",background:"linear-gradient(90deg,#E63946 0%,#F77F00 25%,#FCBF49 50%,#2DC653 75%,#4361EE 100%)"}}/>
         </div>
         <div style={{display:"flex",justifyContent:"space-between",marginTop:6}}>
-          <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,color:th.textFaint}}>{stats.have}/{stats.total}</span>
-          <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,color:th.textFaint}}>{stats.missing} {t.statMissing.toLowerCase()}</span>
+          <span style={{fontFamily:"DM Mono,monospace",fontSize:10,color:th.textFaint}}>{stats.have}/{stats.total}</span>
+          <span style={{fontFamily:"DM Mono,monospace",fontSize:10,color:th.textFaint}}>{stats.missing} {t.statMissing.toLowerCase()}</span>
         </div>
       </div>
       <div style={{display:"flex",gap:10,marginBottom:16,flexWrap:"wrap",alignItems:"center"}}>
@@ -1135,15 +1576,15 @@ function AlbumPage({col,onToggle,t,filter,setFilter,search,setSearch,readonly}){
           {[[t.s0,th.chipMissing.bg,th.chipMissing.border],[t.s1,th.chipHave.bg,th.chipHave.border],[t.s2,th.chipSpare.bg,th.chipSpare.border]].map(([lbl,bg,c])=>(
             <div key={lbl} style={{display:"flex",alignItems:"center",gap:5}}>
               <div style={{width:14,height:14,borderRadius:4,background:bg,border:`1.5px solid ${c}`}}/>
-              <span style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:th.textSub,fontWeight:600}}>{lbl}</span>
+              <span style={{fontFamily:"Outfit,sans-serif",fontSize:11,color:th.textSub,fontWeight:600}}>{lbl}</span>
             </div>
           ))}
         </div>
-        <span style={{fontFamily:"'Outfit',sans-serif",fontSize:11,color:th.textFaint}}>{t.hint}</span>
+        <span style={{fontFamily:"Outfit,sans-serif",fontSize:11,color:th.textFaint}}>{t.hint}</span>
         <div style={{flex:1,minWidth:160,position:"relative"}}>
           <span style={{position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",fontSize:14,pointerEvents:"none"}}>🔍</span>
           <input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.searchPlaceholder}
-            style={{width:"100%",padding:"9px 12px 9px 36px",borderRadius:10,border:`1.5px solid ${th.borderMid}`,fontFamily:"'Outfit',sans-serif",fontSize:13,outline:"none",background:th.card,color:th.text,boxSizing:"border-box"}}
+            style={{width:"100%",padding:"9px 12px 9px 36px",borderRadius:10,border:`1.5px solid ${th.borderMid}`,fontFamily:"Outfit,sans-serif",fontSize:13,outline:"none",background:th.card,color:th.text,boxSizing:"border-box"}}
             onFocus={e=>e.target.style.borderColor="#6366F1"} onBlur={e=>e.target.style.borderColor=th.borderMid}/>
         </div>
         <div style={{display:"flex",background:th.tabBg,borderRadius:10,padding:3,gap:2}}>
@@ -1155,7 +1596,7 @@ function AlbumPage({col,onToggle,t,filter,setFilter,search,setSearch,readonly}){
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:14}}>
         {teams.map(([k,d])=><TeamCard key={k} tKey={k} data={d} col={col} onToggle={onToggle} filter={filter} t={t} readonly={readonly}/>)}
       </div>
-      {teams.length===0&&<div style={{textAlign:"center",padding:"80px 0",color:th.textFaint,fontFamily:"'Outfit',sans-serif",fontSize:16,fontWeight:600}}>{t.noResults}</div>}
+      {teams.length===0&&<div style={{textAlign:"center",padding:"80px 0",color:th.textFaint,fontFamily:"Outfit,sans-serif",fontSize:16,fontWeight:600}}>{t.noResults}</div>}
       <div style={{height:48}}/>
     </div>
   );
@@ -1164,24 +1605,24 @@ function AlbumPage({col,onToggle,t,filter,setFilter,search,setSearch,readonly}){
 // ─── SHARED COMPONENTS ───────────────────────────────────────────────────────
 function PrimaryBtn({onClick,children,active,style={}}){
   const th=useTheme();
-  return(<button onClick={onClick} style={{width:"100%",padding:"13px 0",borderRadius:12,border:"none",background:active?"#22C55E":th.btnPrimary,color:th.btnPrimaryText,fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:15,cursor:"pointer",transition:"background 0.2s",...style}} onMouseEnter={e=>e.currentTarget.style.opacity="0.9"} onMouseLeave={e=>e.currentTarget.style.opacity="1"}>{children}</button>);
+  return(<button onClick={onClick} style={{width:"100%",padding:"13px 0",borderRadius:12,border:"none",background:active?"#22C55E":th.btnPrimary,color:th.btnPrimaryText,fontFamily:"Outfit,sans-serif",fontWeight:700,fontSize:15,cursor:"pointer",transition:"background 0.2s",...style}} onMouseEnter={e=>e.currentTarget.style.opacity="0.9"} onMouseLeave={e=>e.currentTarget.style.opacity="1"}>{children}</button>);
 }
 function TabBtn({active,onClick,children}){
   const th=useTheme();
-  return(<button onClick={onClick} style={{padding:"8px 16px",borderRadius:9,border:"none",cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:13,background:active?th.tabActive:"transparent",color:active?th.tabActiveText:th.tabInactiveText,transition:"all 0.15s"}}>{children}</button>);
+  return(<button onClick={onClick} style={{padding:"8px 16px",borderRadius:9,border:"none",cursor:"pointer",fontFamily:"Outfit,sans-serif",fontWeight:600,fontSize:13,background:active?th.tabActive:"transparent",color:active?th.tabActiveText:th.tabInactiveText,transition:"all 0.15s"}}>{children}</button>);
 }
 function GhostBtn({onClick,children}){
   const th=useTheme();
-  return(<button onClick={onClick} style={{padding:"8px 14px",borderRadius:10,border:`1.5px solid ${th.btnGhostBorder}`,background:th.card,color:th.btnGhostText,fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:13,cursor:"pointer",transition:"all 0.15s",whiteSpace:"nowrap"}} onMouseEnter={e=>{e.currentTarget.style.borderColor=th.textMuted;e.currentTarget.style.color=th.text;}} onMouseLeave={e=>{e.currentTarget.style.borderColor=th.btnGhostBorder;e.currentTarget.style.color=th.btnGhostText;}}>{children}</button>);
+  return(<button onClick={onClick} style={{padding:"8px 14px",borderRadius:10,border:`1.5px solid ${th.btnGhostBorder}`,background:th.card,color:th.btnGhostText,fontFamily:"Outfit,sans-serif",fontWeight:600,fontSize:13,cursor:"pointer",transition:"all 0.15s",whiteSpace:"nowrap"}} onMouseEnter={e=>{e.currentTarget.style.borderColor=th.textMuted;e.currentTarget.style.color=th.text;}} onMouseLeave={e=>{e.currentTarget.style.borderColor=th.btnGhostBorder;e.currentTarget.style.color=th.btnGhostText;}}>{children}</button>);
 }
 function SolidBtn({onClick,children}){
   const th=useTheme();
-  return(<button onClick={onClick} style={{padding:"8px 18px",borderRadius:10,border:"none",background:th.btnPrimary,color:th.btnPrimaryText,fontFamily:"'Outfit',sans-serif",fontWeight:700,fontSize:13,cursor:"pointer",transition:"opacity 0.15s",whiteSpace:"nowrap"}} onMouseEnter={e=>e.currentTarget.style.opacity="0.85"} onMouseLeave={e=>e.currentTarget.style.opacity="1"}>{children}</button>);
+  return(<button onClick={onClick} style={{padding:"8px 18px",borderRadius:10,border:"none",background:th.btnPrimary,color:th.btnPrimaryText,fontFamily:"Outfit,sans-serif",fontWeight:700,fontSize:13,cursor:"pointer",transition:"opacity 0.15s",whiteSpace:"nowrap"}} onMouseEnter={e=>e.currentTarget.style.opacity="0.85"} onMouseLeave={e=>e.currentTarget.style.opacity="1"}>{children}</button>);
 }
 function Toast({msg,onDone}){
   const th=useTheme();
   useEffect(()=>{const id=setTimeout(onDone,2200);return()=>clearTimeout(id);},[onDone]);
-  return(<div style={{position:"fixed",bottom:90,left:"50%",transform:"translateX(-50%)",background:th.btnPrimary,color:th.btnPrimaryText,padding:"12px 24px",borderRadius:12,fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:14,boxShadow:`0 8px 32px ${th.shadow}`,zIndex:600,animation:"slideUp 0.25s ease",whiteSpace:"nowrap"}}>✓ {msg}</div>);
+  return(<div style={{position:"fixed",bottom:90,left:"50%",transform:"translateX(-50%)",background:th.btnPrimary,color:th.btnPrimaryText,padding:"12px 24px",borderRadius:12,fontFamily:"Outfit,sans-serif",fontWeight:600,fontSize:14,boxShadow:`0 8px 32px ${th.shadow}`,zIndex:600,animation:"slideUp 0.25s ease",whiteSpace:"nowrap"}}>✓ {msg}</div>);
 }
 
 // ─── LANG SELECTOR ───────────────────────────────────────────────────────────
@@ -1202,7 +1643,7 @@ function LangSelector({lang,setLang}){
       <button onClick={()=>setOpen(o=>!o)} style={{
         display:"flex",alignItems:"center",gap:6,padding:"6px 10px",
         borderRadius:10,border:`1.5px solid ${th.borderMid}`,background:th.card,
-        cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontWeight:600,fontSize:12,
+        cursor:"pointer",fontFamily:"Outfit,sans-serif",fontWeight:600,fontSize:12,
         color:th.text,transition:"all 0.15s",whiteSpace:"nowrap",
       }}>
         <span style={{maxWidth:120,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{current.label}</span>
@@ -1214,7 +1655,7 @@ function LangSelector({lang,setLang}){
           background:th.card,border:`1.5px solid ${th.borderMid}`,borderRadius:12,
           boxShadow:`0 8px 32px ${th.shadow}`,zIndex:200,
           minWidth:200,maxHeight:320,overflowY:"auto",
-          fontFamily:"'Outfit',sans-serif",
+          fontFamily:"Outfit,sans-serif",
         }}>
           {LANG_OPTIONS.map(opt=>{
             const isActive=opt.code===lang;
@@ -1223,7 +1664,7 @@ function LangSelector({lang,setLang}){
               <button key={opt.code} onClick={()=>{setLang(opt.code);setOpen(false);}} style={{
                 width:"100%",padding:"10px 14px",border:"none",background:isActive?th.tabBg:"transparent",
                 cursor:"pointer",textAlign:optRtl?"right":"left",display:"block",
-                fontFamily:opt.code==="ja"||opt.code==="ko"?"system-ui,'Outfit',sans-serif":"'Outfit',sans-serif",
+                fontFamily:opt.code==="ja"||opt.code==="ko"?"system-ui,Outfit,sans-serif":"Outfit,sans-serif",
                 fontSize:13,fontWeight:isActive?700:500,
                 color:isActive?th.text:th.textSub,
                 direction:optRtl?"rtl":"ltr",
@@ -1249,8 +1690,8 @@ function BottomNav({tab,setTab,t,sparesCount}){
       {items.map(({id,icon,label,badge})=>{const active=tab===id;return(
         <button key={id} onClick={()=>setTab(id)} style={{flex:1,padding:"8px 4px 10px",border:"none",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:4,background:active?th.navActiveBg:"transparent",color:active?th.navActive:th.navInactive,transition:"all 0.15s",position:"relative",borderTop:`2px solid ${active?th.navActive:"transparent"}`}}>
           <span style={{fontSize:22,lineHeight:1,filter:active?"none":"grayscale(0.3) opacity(0.6)",transition:"filter 0.15s"}}>{icon}</span>
-          <span style={{fontFamily:"'Outfit',sans-serif",fontSize:11,fontWeight:active?800:500,letterSpacing:active?-0.3:0}}>{label}</span>
-          {badge&&<div style={{position:"absolute",top:6,right:"calc(50% - 20px)",background:"#EF4444",color:"#fff",fontSize:8,fontWeight:800,borderRadius:99,padding:"1px 4px",fontFamily:"'Outfit',sans-serif",lineHeight:1.4,minWidth:14,textAlign:"center"}}>{badge>99?"99+":badge}</div>}
+          <span style={{fontFamily:"Outfit,sans-serif",fontSize:11,fontWeight:active?800:500,letterSpacing:active?-0.3:0}}>{label}</span>
+          {badge&&<div style={{position:"absolute",top:6,right:"calc(50% - 20px)",background:"#EF4444",color:"#fff",fontSize:8,fontWeight:800,borderRadius:99,padding:"1px 4px",fontFamily:"Outfit,sans-serif",lineHeight:1.4,minWidth:14,textAlign:"center"}}>{badge>99?"99+":badge}</div>}
         </button>
       );})}
     </nav>
@@ -1304,15 +1745,17 @@ export default function App(){
         input::placeholder{color:${th.textMuted}}
         input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;}
       `}</style>
-      <div style={{minHeight:"100vh",background:th.bg,fontFamily:lang==="ja"||lang==="ko"?"system-ui,'Outfit',sans-serif":lang==="ar"?"'Segoe UI',system-ui,'Outfit',sans-serif":"'Outfit',sans-serif",paddingBottom:72,transition:"background 0.2s",direction:lang==="ar"?"rtl":"ltr"}}>
+      <div style={{minHeight:"100vh",background:th.bg,fontFamily:lang==="ja"||lang==="ko"?"system-ui,Outfit,sans-serif":lang==="ar"?"Segoe UI,system-ui,Outfit,sans-serif":"Outfit,sans-serif",paddingBottom:72,transition:"background 0.2s",direction:lang==="ar"?"rtl":"ltr"}}>
         <header style={{background:th.card,borderBottom:`1.5px solid ${th.border}`,position:"sticky",top:0,zIndex:100,boxShadow:`0 1px 8px ${th.shadow}`}}>
           <div style={{height:3,background:"linear-gradient(90deg,#E63946,#F77F00,#FCBF49,#2DC653,#4361EE)"}}/>
           <div style={{maxWidth:1240,margin:"0 auto",padding:"10px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
             <div style={{display:"flex",alignItems:"center",gap:10}}>
-              <div style={{width:38,height:38,borderRadius:12,background:"linear-gradient(135deg,#E63946,#4361EE)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,boxShadow:"0 2px 8px rgba(99,102,241,0.3)"}}>⚽</div>
+              <div style={{width:44,height:44,borderRadius:12,overflow:"hidden",flexShrink:0}}>
+                <img src="/logo.png" alt="MyStickerFolio" style={{width:"100%",height:"100%",objectFit:"cover"}}/>
+              </div>
               <div>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:18,color:th.text,letterSpacing:-0.5}}>MyStickerFolio</div>
-                <div style={{fontFamily:"'Outfit',sans-serif",fontSize:10,color:th.textMuted,fontWeight:500}}>{t.tagline}</div>
+                <div style={{fontFamily:"Outfit,sans-serif",fontWeight:900,fontSize:18,color:th.text,letterSpacing:-0.5}}>MyStickerFolio</div>
+                <div style={{fontFamily:"Outfit,sans-serif",fontSize:10,color:th.textMuted,fontWeight:500}}>{t.tagline}</div>
               </div>
             </div>
             <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
@@ -1322,7 +1765,7 @@ export default function App(){
                 <GhostBtn onClick={()=>setModal("trade")}>🔄 {t.btnTrade}</GhostBtn>
                 <SolidBtn onClick={()=>setModal("share")}>📤 {t.btnShare}</SolidBtn>
               </>}
-              {readonly&&<div style={{background:"#FEF3C7",color:"#92400E",borderRadius:8,padding:"6px 12px",fontSize:12,fontWeight:600,fontFamily:"'Outfit',sans-serif"}}>👁 View only</div>}
+              {readonly&&<div style={{background:"#FEF3C7",color:"#92400E",borderRadius:8,padding:"6px 12px",fontSize:12,fontWeight:600,fontFamily:"Outfit,sans-serif"}}>👁 View only</div>}
             </div>
           </div>
         </header>
