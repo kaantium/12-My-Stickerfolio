@@ -967,11 +967,31 @@ function ShareModal({col,t,onClose}){
       const stats=getStats(col);
 
       // ── DIMENSIONS (logical) ─────────────────────────────────
-      const W=2160, H=1350, DPR=2;
+      const W=2160, DPR=2;
       const PAD=60, HEADER_H=170, FOOTER_H=90;
       const MID=W/2;
       const CONTENT_Y=HEADER_H+PAD;
       const COL_W=MID-PAD-30;
+
+      // ── PRE-CALCULATE HEIGHT ─────────────────────────────────
+      const TEAM_H=38, CH=30, CW=50, CGAP=6, BGAP=10;
+      const SUBCOL_W=(COL_W-14)/2;
+      const CPR=Math.floor((SUBCOL_W-2)/(CW+CGAP));
+
+      const calcColHeight=(teams)=>{
+        let c0y=0, c1y=0;
+        teams.forEach(([,arr])=>{
+          const chipRows=Math.ceil(arr.length/CPR);
+          const blockH=TEAM_H+(chipRows*(CH+CGAP))+BGAP;
+          if(c0y<=c1y){c0y+=blockH;}else{c1y+=blockH;}
+        });
+        return Math.max(c0y,c1y);
+      };
+
+      const missingContentH=calcColHeight(missingTeams);
+      const spareContentH=calcColHeight(spareTeams);
+      const contentH=Math.max(missingContentH,spareContentH);
+      const H=HEADER_H+PAD+contentH+PAD+FOOTER_H+20;
 
       const canvas=document.createElement("canvas");
       canvas.width=W*DPR;
@@ -1073,13 +1093,8 @@ function ShareModal({col,t,onClose}){
       ctx.beginPath();ctx.moveTo(MID,HEADER_H);ctx.lineTo(MID,H-FOOTER_H);ctx.stroke();
 
       // ── DRAW TEAMS ────────────────────────────────────────────
-      const TEAM_H=38, CH=30, CW=50, CGAP=6, BGAP=10;
-      const SUBCOL_W=(COL_W-14)/2;
-      const CPR=Math.floor((SUBCOL_W-2)/(CW+CGAP));
-
       const drawTeams=(teams,startX,startY,accent,chipBg)=>{
         let c0y=startY, c1y=startY;
-        const maxY=H-FOOTER_H-10;
         teams.forEach((entry)=>{
           const [tKey,arr]=entry;
           const tData=TEAMS[tKey];
@@ -1088,7 +1103,6 @@ function ShareModal({col,t,onClose}){
           let bx,by;
           if(c0y<=c1y){bx=startX;by=c0y;c0y+=blockH;}
           else{bx=startX+SUBCOL_W+14;by=c1y;c1y+=blockH;}
-          if(by+blockH>maxY)return;
 
           // Team header bg
           ctx.fillStyle="rgba(30,41,59,0.9)";
