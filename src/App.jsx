@@ -1806,7 +1806,7 @@ export default function App(){
         <header style={{background:th.card,borderBottom:`1.5px solid ${th.border}`,position:"sticky",top:0,zIndex:100,boxShadow:`0 1px 8px ${th.shadow}`}}>
           <div style={{height:3,background:"linear-gradient(90deg,#E63946,#F77F00,#FCBF49,#2DC653,#4361EE)"}}/>
           <div style={{maxWidth:1240,margin:"0 auto",padding:"10px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
-            <div style={{display:"flex",alignItems:"center",gap:10}}>
+            <a href="https://www.mystickerfolio.com/" style={{display:"flex",alignItems:"center",gap:10,textDecoration:"none"}}>
               <div style={{width:44,height:44,borderRadius:12,overflow:"hidden",flexShrink:0}}>
                 <img src="/logo.png" alt="MyStickerFolio" style={{width:"100%",height:"100%",objectFit:"cover"}}/>
               </div>
@@ -1814,7 +1814,7 @@ export default function App(){
                 <div style={{fontFamily:"Outfit,sans-serif",fontWeight:900,fontSize:18,color:th.text,letterSpacing:-0.5}}>MyStickerFolio</div>
                 <div style={{fontFamily:"Outfit,sans-serif",fontSize:10,color:th.textMuted,fontWeight:500}}>{t.tagline}</div>
               </div>
-            </div>
+            </a>
             <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
               <button onClick={()=>setDarkMode(d=>!d)} style={{width:36,height:36,borderRadius:10,border:`1.5px solid ${th.borderMid}`,background:th.card,cursor:"pointer",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center",transition:"all 0.2s",flexShrink:0}} title={darkMode?"Light mode":"Dark mode"}>{darkMode?"☀️":"🌙"}</button>
               {!readonly&&<>
