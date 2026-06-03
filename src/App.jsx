@@ -974,7 +974,7 @@ function ShareModal({col,t,onClose}){
       const COL_W=MID-PAD-30;
 
       // ── PRE-CALCULATE HEIGHT ─────────────────────────────────
-      const TEAM_H=38, CH=30, CW=50, CGAP=6, BGAP=10;
+      const TEAM_H=32, CH=24, CW=44, CGAP=4, BGAP=6;
       const SUBCOL_W=(COL_W-14)/2;
       const CPR=Math.floor((SUBCOL_W-2)/(CW+CGAP));
 
@@ -1104,46 +1104,45 @@ function ShareModal({col,t,onClose}){
           if(c0y<=c1y){bx=startX;by=c0y;c0y+=blockH;}
           else{bx=startX+SUBCOL_W+14;by=c1y;c1y+=blockH;}
 
-          // Team header bg
-          ctx.fillStyle="rgba(30,41,59,0.9)";
-          rRect(ctx,bx,by,SUBCOL_W,TEAM_H,8);ctx.fill();
-          ctx.strokeStyle=accent+"33";ctx.lineWidth=1.5;
-          rRect(ctx,bx,by,SUBCOL_W,TEAM_H,8);ctx.stroke();
+          // Team header — dark bg, colored left border
+          ctx.fillStyle="rgba(15,23,42,0.95)";
+          rRect(ctx,bx,by,SUBCOL_W,TEAM_H,6);ctx.fill();
+          ctx.fillStyle=accent;
+          ctx.fillRect(bx,by,3,TEAM_H);
 
           // Flag
-          ctx.font="20px serif";
-          ctx.fillText(tData.flag||"",bx+8,by+26);
+          ctx.font="14px serif";
+          ctx.fillText(tData.flag||"",bx+10,by+21);
 
-          // Team code
-          ctx.fillStyle=accent;
-          ctx.font="bold 18px Outfit,sans-serif";
-          ctx.fillText(tKey,bx+36,by+26);
+          // Team code — white, bold
+          ctx.fillStyle="#F1F5F9";
+          ctx.font="bold 15px Outfit,sans-serif";
+          ctx.fillText(tKey,bx+30,by+21);
 
-          // Count badge
+          // Count badge — accent colored
           const badge=String(arr.length);
-          ctx.font="bold 15px DM Mono,monospace";
-          const bw=ctx.measureText(badge).width+16;
-          ctx.fillStyle=chipBg;
-          rRect(ctx,bx+SUBCOL_W-bw-4,by+6,bw,TEAM_H-12,6);ctx.fill();
-          ctx.strokeStyle=accent+"66";ctx.lineWidth=1;
-          rRect(ctx,bx+SUBCOL_W-bw-4,by+6,bw,TEAM_H-12,6);ctx.stroke();
+          ctx.font="bold 12px DM Mono,monospace";
+          const bw=ctx.measureText(badge).width+10;
+          ctx.fillStyle=accent+"33";
+          rRect(ctx,bx+SUBCOL_W-bw-4,by+5,bw,TEAM_H-10,4);ctx.fill();
+          ctx.strokeStyle=accent;ctx.lineWidth=1;
+          rRect(ctx,bx+SUBCOL_W-bw-4,by+5,bw,TEAM_H-10,4);ctx.stroke();
           ctx.fillStyle=accent;
-          ctx.font="bold 15px DM Mono,monospace";
           const btw=ctx.measureText(badge).width;
-          ctx.fillText(badge,bx+SUBCOL_W-bw/2-btw/2-4,by+24);
+          ctx.fillText(badge,bx+SUBCOL_W-bw/2-btw/2-4,by+20);
 
-          // Chips
+          // Chips — dark bg, colored border, white text
           let cx=bx+2, cy=by+TEAM_H+3;
           arr.forEach((s,i)=>{
             const label=s.replace(tKey,"");
-            ctx.fillStyle=chipBg;
-            rRect(ctx,cx,cy,CW,CH,6);ctx.fill();
-            ctx.strokeStyle=accent+"99";ctx.lineWidth=1.5;
-            rRect(ctx,cx,cy,CW,CH,6);ctx.stroke();
-            ctx.fillStyle=accent;
-            ctx.font="bold 14px DM Mono,monospace";
+            ctx.fillStyle="rgba(15,23,42,0.9)";
+            rRect(ctx,cx,cy,CW,CH,4);ctx.fill();
+            ctx.strokeStyle=accent+"cc";ctx.lineWidth=1.5;
+            rRect(ctx,cx,cy,CW,CH,4);ctx.stroke();
+            ctx.fillStyle="#FFFFFF";
+            ctx.font="bold 12px DM Mono,monospace";
             const tw=ctx.measureText(label).width;
-            ctx.fillText(label,cx+(CW-tw)/2,cy+21);
+            ctx.fillText(label,cx+(CW-tw)/2,cy+16);
             cx+=CW+CGAP;
             if((i+1)%CPR===0){cx=bx+2;cy+=CH+CGAP;}
           });
