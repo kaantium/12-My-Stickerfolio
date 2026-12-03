@@ -1,0 +1,156 @@
+{
+  "project": {
+    "name": "MyStickerFolio",
+    "symbol": "Ms",
+    "number": "12",
+    "group": "WEB",
+    "rev": "1.0",
+    "year": "2026",
+    "tagline": "Eksiğini gör, fazlanı takasla.",
+    "stack": "React 18 · Vite 8 · localStorage · Vercel",
+    "status": "YAYINDA · mystickerfolio.com",
+    "pills": [
+      "REACT",
+      "TR"
+    ]
+  },
+  "sections": [
+    {
+      "id": "genel",
+      "title": "Genel Bakış",
+      "en": "OVERVIEW"
+    },
+    {
+      "id": "nasil",
+      "title": "Nasıl Çalışır",
+      "en": "HOW IT WORKS"
+    },
+    {
+      "id": "kurulum",
+      "title": "Kurulum",
+      "en": "QUICK START"
+    },
+    {
+      "id": "takas",
+      "title": "Paylaşım ve Takas",
+      "en": "SHARE & TRADE"
+    },
+    {
+      "id": "gelistirme",
+      "title": "Geliştirme",
+      "en": "DEVELOPMENT"
+    }
+  ],
+  "stats": [
+    {
+      "value": "1014",
+      "unit": "STICKER",
+      "label": "48 takım + 3 özel bölüm"
+    },
+    {
+      "value": "10",
+      "unit": "DİL",
+      "label": "Arapça sağdan sola"
+    },
+    {
+      "value": "2",
+      "unit": "BİT",
+      "label": "sticker başına, linkte"
+    },
+    {
+      "value": "0",
+      "unit": "SUNUCU",
+      "label": "üyelik yok, veri tarayıcıda"
+    }
+  ],
+  "flow": {
+    "nodes": [
+      {
+        "tag": "GİRİŞ",
+        "title": "Paket",
+        "sub": "yeni stickerlar"
+      },
+      {
+        "tag": "KAYIT",
+        "title": "Hızlı Ekle",
+        "sub": "BRA + 10 · tık"
+      },
+      {
+        "tag": "DURUM",
+        "title": "Koleksiyon",
+        "sub": "{ BRA10: 2 }"
+      },
+      {
+        "tag": "DEPO",
+        "title": "Tarayıcı",
+        "sub": "localStorage · msf2"
+      },
+      {
+        "tag": "ÇIKIŞ",
+        "title": "Paylaş",
+        "sub": "link · PNG görsel"
+      }
+    ],
+    "below": [
+      {
+        "at": 2,
+        "dir": "both",
+        "tag": "GÖRÜNÜM",
+        "title": "Albüm",
+        "sub": "Eksik → Var → Fazla"
+      },
+      {
+        "at": 4,
+        "dir": "both",
+        "tag": "TAKAS",
+        "title": "Analiz",
+        "sub": "iki linki eşleştir"
+      }
+    ],
+    "note": "↳ koleksiyon sticker başına 2 bitle linke gömülür · hiçbir veri sunucuya gitmez"
+  },
+  "specs": {
+    "rows": [
+      [
+        "Arayüz",
+        "React 18.3"
+      ],
+      [
+        "Derleme",
+        "Vite 8"
+      ],
+      [
+        "Dil",
+        "JavaScript · JSX"
+      ],
+      [
+        "Veri",
+        "localStorage · JSON"
+      ],
+      [
+        "Paylaşım",
+        "URL hash · base64url"
+      ],
+      [
+        "Sunucu",
+        "Gerekmez · statik site"
+      ],
+      [
+        "Barındırma",
+        "Vercel"
+      ],
+      [
+        "Arayüz dili",
+        "10 · RTL desteği"
+      ],
+      [
+        "Tema",
+        "Açık · koyu · sistem"
+      ],
+      [
+        "Albüm",
+        "1014 sticker · 51 bölüm"
+      ]
+    ]
+  }
+}
