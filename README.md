@@ -305,7 +305,7 @@ MyStickerFolio
 ├── index.html          sayfa iskeleti · meta etiketleri · Google Analytics
 ├── vite.config.js
 ├── pics/               ekran görüntüleri (FIG. 01–04)
-└── .github/readme/     README içeriği (project.json) · görseller kaantium/kaantium_template kit ile üretilir
+└── .github/readme/     README içeriği (project.json) · görseller kaantium/kaantium kit ile üretilir
 ```
 
 `App.jsx` içinde sırasıyla tema renkleri (`LIGHT`, `DARK`), çeviriler (`T`), takımlar (`TEAMS`), link kodlama (`encode`, `decode`), oyuncu adları (`STICKER_NAMES`) ve sayfa bileşenleri yer alır.
