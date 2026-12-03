@@ -715,7 +715,6 @@ function AlbumPagePopup({tKey,data,col,onToggle,t,onClose,readonly}){
   // Get sticker id by number
   const sid=(n)=>stickers[n-1]||null;
   const state=(n)=>{const s=sid(n);return s?col[s]||0:0;};
-  const cnt=(n)=>{const s=sid(n);return s?Math.max(0,(col[s]||0)-1):0;};
 
   const adjust=(n,delta)=>{
     const s=sid(n);if(!s||readonly)return;
@@ -734,7 +733,7 @@ function AlbumPagePopup({tKey,data,col,onToggle,t,onClose,readonly}){
 
   // Counter component
   const Counter=({n})=>{
-    const c=cnt(n);const v=state(n);
+    const v=state(n);
     if(readonly)return null;
     return(
       <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:4,marginTop:6}}>
@@ -854,7 +853,8 @@ function AlbumPagePopup({tKey,data,col,onToggle,t,onClose,readonly}){
 // ─── SECTION MENU ────────────────────────────────────────────────────────────
 function SectionMenu({tKey,data,col,onToggle,t,onClose}){
   const th=useTheme();
-  const completeAll=()=>{data.stickers.forEach(s=>onToggle(s,1));onClose();};
+  // only fill in missing stickers; keep existing spare counts
+  const completeAll=()=>{data.stickers.forEach(s=>{if(!col[s])onToggle(s,1);});onClose();};
   const resetAll=()=>{data.stickers.forEach(s=>onToggle(s,0));onClose();};
   return(
     <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",zIndex:400,display:"flex",alignItems:"center",justifyContent:"center",padding:16}} onClick={onClose}>
@@ -1076,24 +1076,26 @@ function ShareModal({col,t,onClose}){
       ctx.fillStyle="#f87171";
       ctx.font="bold 34px Outfit,sans-serif";
       ctx.fillText("EKSİKLERİM",PAD,CONTENT_Y-14);
+      const missingTitleW=ctx.measureText("EKSİKLERİM").width;
       ctx.fillStyle="#94A3B8";
       ctx.font="20px Outfit,sans-serif";
-      ctx.fillText(`${stats.missing} sticker · ${missingTeams.length} takım`,PAD+ctx.measureText("EKSİKLERİM  ").width,CONTENT_Y-14);
+      ctx.fillText(`${stats.missing} sticker · ${missingTeams.length} takım`,PAD+missingTitleW+16,CONTENT_Y-14);
 
       // Right: FAZLALARIM
       ctx.fillStyle="#fbbf24";
       ctx.font="bold 34px Outfit,sans-serif";
       ctx.fillText("FAZLALARIM",MID+30,CONTENT_Y-14);
+      const spareTitleW=ctx.measureText("FAZLALARIM").width;
       ctx.fillStyle="#94A3B8";
       ctx.font="20px Outfit,sans-serif";
-      ctx.fillText(`${stats.spareCount} sticker · ${spareTeams.length} takım`,MID+30+ctx.measureText("FAZLALARIM  ").width,CONTENT_Y-14);
+      ctx.fillText(`${stats.spareCount} sticker · ${spareTeams.length} takım`,MID+30+spareTitleW+16,CONTENT_Y-14);
 
       // Center divider
       ctx.strokeStyle="#334155";ctx.lineWidth=2;
       ctx.beginPath();ctx.moveTo(MID,HEADER_H);ctx.lineTo(MID,H-FOOTER_H);ctx.stroke();
 
       // ── DRAW TEAMS ────────────────────────────────────────────
-      const drawTeams=(teams,startX,startY,accent,chipBg)=>{
+      const drawTeams=(teams,startX,startY,accent)=>{
         let c0y=startY, c1y=startY;
         teams.forEach((entry)=>{
           const [tKey,arr]=entry;
@@ -1149,8 +1151,8 @@ function ShareModal({col,t,onClose}){
         });
       };
 
-      drawTeams(missingTeams,PAD,CONTENT_Y,"#f87171","#2d0a0a");
-      drawTeams(spareTeams,MID+30,CONTENT_Y,"#fbbf24","#422006");
+      drawTeams(missingTeams,PAD,CONTENT_Y,"#f87171");
+      drawTeams(spareTeams,MID+30,CONTENT_Y,"#fbbf24");
 
       // ── FOOTER ────────────────────────────────────────────────
       const FY=H-FOOTER_H;
@@ -1357,7 +1359,7 @@ function useOTP(){
   return{boxes,setBoxes,refs,isTwoLetter,reset,tKey,stickerKey,teamData,isComplete};
 }
 
-function TeamInfoBar({tKey,teamData,stickerKey,col,t,stateCfg,stateOf}){
+function TeamInfoBar({tKey,teamData,stickerKey,t,stateCfg,stateOf}){
   const th=useTheme();if(!tKey||!teamData)return null;
   return(
     <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,padding:"10px 14px",background:th.card,borderRadius:12,border:`1px solid ${th.border}`}}>
@@ -1386,7 +1388,8 @@ function QuickSearchPage({col,onToggle,t}){
     v===1?{bg:th.chipHave.bg,border:th.chipHave.border,text:th.chipHave.text,label:t.s1}:
     {bg:th.chipSpare.bg,border:th.chipSpare.border,text:th.chipSpare.text,label:t.s2};
   const handleAdd=()=>{if(!addOTP.stickerKey)return;onToggle(addOTP.stickerKey);setLastAdded(addOTP.stickerKey);setTimeout(()=>addOTP.reset(true),200);};
-  useEffect(()=>{if(subTab==="search")setTimeout(()=>searchOTP.refs[0].current?.focus(),100);else setTimeout(()=>addOTP.refs[0].current?.focus(),100);},[subTab]);
+  const searchFirstRef=searchOTP.refs[0],addFirstRef=addOTP.refs[0];
+  useEffect(()=>{const target=subTab==="search"?searchFirstRef:addFirstRef;const id=setTimeout(()=>target.current?.focus(),100);return()=>clearTimeout(id);},[subTab,searchFirstRef,addFirstRef]);
   const ResetBtn=({otp})=>(
     <div style={{display:"flex",justifyContent:"center",marginBottom:20}}>
       <button onClick={()=>otp.reset()} style={{padding:"8px 20px",borderRadius:10,border:`2px solid ${th.borderMid}`,background:th.card,cursor:"pointer",fontSize:13,fontFamily:"Outfit,sans-serif",fontWeight:600,color:th.textSub,transition:"all 0.15s"}}
@@ -1409,7 +1412,7 @@ function QuickSearchPage({col,onToggle,t}){
           <div style={{fontFamily:"Outfit,sans-serif",fontSize:12,color:th.textMuted,marginBottom:16,textAlign:"center"}}>{t.quickSearchHint}</div>
           <div style={{marginBottom:20}}><OTPInput boxes={searchOTP.boxes} setBoxes={searchOTP.setBoxes} refs={searchOTP.refs} isTwoLetter={searchOTP.isTwoLetter}/></div>
           <ResetBtn otp={searchOTP}/>
-          <TeamInfoBar tKey={searchOTP.tKey} teamData={searchOTP.teamData} stickerKey={searchOTP.stickerKey} col={col} t={t} stateCfg={stateCfg} stateOf={stateOf}/>
+          <TeamInfoBar tKey={searchOTP.tKey} teamData={searchOTP.teamData} stickerKey={searchOTP.stickerKey} t={t} stateCfg={stateCfg} stateOf={stateOf}/>
           {searchOTP.boxes[0]&&!searchOTP.tKey&&<div style={{textAlign:"center",padding:32,color:th.textFaint,fontFamily:"Outfit,sans-serif",fontSize:15,fontWeight:600}}>{t.quickNotFound}</div>}
           {searchOTP.tKey&&searchOTP.teamData&&!searchOTP.boxes[3]&&(
             <div>
@@ -1431,7 +1434,7 @@ function QuickSearchPage({col,onToggle,t}){
           <div style={{fontFamily:"Outfit,sans-serif",fontSize:12,color:th.textMuted,marginBottom:16,textAlign:"center"}}>{t.quickAddHint}</div>
           <div style={{marginBottom:20}}><OTPInput boxes={addOTP.boxes} setBoxes={addOTP.setBoxes} refs={addOTP.refs} isTwoLetter={addOTP.isTwoLetter}/></div>
           <ResetBtn otp={addOTP}/>
-          <TeamInfoBar tKey={addOTP.tKey} teamData={addOTP.teamData} stickerKey={addOTP.stickerKey} col={col} t={t} stateCfg={stateCfg} stateOf={stateOf}/>
+          <TeamInfoBar tKey={addOTP.tKey} teamData={addOTP.teamData} stickerKey={addOTP.stickerKey} t={t} stateCfg={stateCfg} stateOf={stateOf}/>
           {addOTP.boxes[0]&&!addOTP.tKey&&<div style={{textAlign:"center",padding:32,color:th.textFaint,fontFamily:"Outfit,sans-serif",fontSize:15,fontWeight:600}}>{t.quickNotFound}</div>}
           {addOTP.stickerKey&&addOTP.isComplete&&(()=>{const v=stateOf(addOTP.stickerKey);const cfg=stateCfg(v);return(
             <div style={{display:"flex",flexDirection:"column",gap:10}}>
@@ -1534,7 +1537,7 @@ function FAQItem({q,a}){
 }
 
 // ─── SETTINGS PAGE ───────────────────────────────────────────────────────────
-function SettingsPage({lang,setLang,col,setCol,t,fileRef,backup,restore,darkMode,setDarkMode}){
+function SettingsPage({lang,setLang,setCol,t,fileRef,backup,restore,darkMode,setDarkMode}){
   const th=useTheme();
   return(
     <div style={{maxWidth:600,margin:"0 auto",padding:"20px 20px"}}>
@@ -1688,7 +1691,6 @@ function LangSelector({lang,setLang}){
   const [open,setOpen]=useState(false);
   const ref=useRef();
   const current=LANG_OPTIONS.find(l=>l.code===lang)||LANG_OPTIONS[0];
-  const isRtl=lang==="ar";
 
   useEffect(()=>{
     const fn=e=>{if(ref.current&&!ref.current.contains(e.target))setOpen(false);};
@@ -1760,7 +1762,7 @@ function getShareHash(){
   try{
     const h=window.location.hash||"";if(h.startsWith("#share="))return h.slice(7);
     const href=window.location.href;const idx=href.indexOf("#share=");if(idx!==-1)return href.slice(idx+7);
-  }catch{}return null;
+  }catch{/* malformed URL: treat as no share link */}return null;
 }
 
 export default function App(){
@@ -1779,8 +1781,8 @@ export default function App(){
   useEffect(()=>{localStorage.setItem("msf_dark",darkMode?"1":"0");document.documentElement.style.background=th.bg;document.body.style.background=th.bg;document.body.style.colorScheme=darkMode?"dark":"light";},[darkMode,th.bg]);
   useEffect(()=>{const mq=window.matchMedia?.("(prefers-color-scheme: dark)");if(!mq)return;const fn=e=>{if(localStorage.getItem("msf_dark")===null)setDarkMode(e.matches);};mq.addEventListener("change",fn);return()=>mq.removeEventListener("change",fn);},[]);
   useEffect(()=>{const fn=()=>{const sh=getShareHash();if(sh){setCol(decode(sh));setReadonly(true);}};window.addEventListener("hashchange",fn);const tm=setTimeout(fn,300);return()=>{window.removeEventListener("hashchange",fn);clearTimeout(tm);};},[]);
-  useEffect(()=>{if(!readonly)try{localStorage.setItem("msf2",JSON.stringify(col));}catch{};},[col,readonly]);
-  useEffect(()=>{try{localStorage.setItem("msf_lang",lang);}catch{};},[lang]);
+  useEffect(()=>{if(!readonly)try{localStorage.setItem("msf2",JSON.stringify(col));}catch{/* storage unavailable or full */}},[col,readonly]);
+  useEffect(()=>{try{localStorage.setItem("msf_lang",lang);}catch{/* storage unavailable */}},[lang]);
 
   const albumToggle=useCallback((id,forceVal)=>{setCol(p=>{if(forceVal!==undefined){if(forceVal===0){const r={...p};delete r[id];return r;}return{...p,[id]:forceVal};}const c=p[id]||0;const next=(c+1)%3;if(next===0){const r={...p};delete r[id];return r;}return{...p,[id]:next};});},[]);
   const spareToggle=useCallback((id,val)=>{setCol(p=>{if(val<=0){const r={...p};delete r[id];return r;}return{...p,[id]:val};});},[]);
@@ -1829,7 +1831,7 @@ export default function App(){
         {tab==="album"&&<AlbumPage col={col} onToggle={albumToggle} t={t} filter={filter} setFilter={setFilter} search={search} setSearch={setSearch} readonly={readonly}/>}
         {tab==="duplicates"&&<DuplicatesPage col={col} onToggle={spareToggle} t={t}/>}
         {tab==="search"&&<QuickSearchPage col={col} onToggle={albumToggle} t={t}/>}
-        {tab==="settings"&&<SettingsPage lang={lang} setLang={setLang} col={col} setCol={setCol} t={t} fileRef={fileRef} backup={backup} restore={restore} darkMode={darkMode} setDarkMode={setDarkMode}/>}
+        {tab==="settings"&&<SettingsPage lang={lang} setLang={setLang} setCol={setCol} t={t} fileRef={fileRef} backup={backup} restore={restore} darkMode={darkMode} setDarkMode={setDarkMode}/>}
         {!readonly&&<BottomNav tab={tab} setTab={setTab} t={t} sparesCount={stats.spareCount}/>}
         {modal==="share"&&<ShareModal col={col} t={t} onClose={()=>setModal(null)}/>}
         {modal==="trade"&&<TradeModal col={col} t={t} onClose={()=>setModal(null)}/>}
